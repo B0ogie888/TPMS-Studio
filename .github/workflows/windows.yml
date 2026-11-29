@@ -72,6 +72,7 @@ jobs:
           path: |
             dist/*.zip
             dist/*-SHA256SUMS.txt
+          if-no-files-found: error
 
   release-candidate:
     name: Start packaged Studio and slice both sleeves in Cura Desktop
@@ -138,4 +139,3 @@ jobs:
           name: release-verification
           path: release-check/
           if-no-files-found: warn
-          if-no-files-found: error
