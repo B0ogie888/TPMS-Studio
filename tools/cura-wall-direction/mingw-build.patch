@@ -1,0 +1,23 @@
+diff --git a/src/InsetOrderOptimizer.cpp b/src/InsetOrderOptimizer.cpp
+--- a/src/InsetOrderOptimizer.cpp
++++ b/src/InsetOrderOptimizer.cpp
+@@ -378,7 +378,7 @@
+         invariant_outer_parents.emplace(extrusion_line);
+     }
+ 
+-    const std::vector<const ExtrusionLine*> outer_walls = extrusion_lines | ranges::views::filter(&ExtrusionLine::is_outer_wall) | ranges::views::addressof | ranges::to_vector;
++    const std::vector<const ExtrusionLine*> outer_walls = extrusion_lines | ranges::views::filter([](const ExtrusionLine& line) { return line.is_outer_wall(); }) | ranges::views::addressof | ranges::to_vector;
+ 
+     // find for each line the closest outer line, and store this in closest_outer_wall_line
+     std::unordered_map<const ExtrusionLine*, const ExtrusionLine*> closest_outer_wall_line;
+diff --git a/src/utils/OBJ.cpp b/src/utils/OBJ.cpp
+--- a/src/utils/OBJ.cpp
++++ b/src/utils/OBJ.cpp
+@@ -1,5 +1,7 @@
+ // Copyright (c) 2025 Ultimaker B.V.
+ // CuraEngine is released under the terms of the AGPLv3 or higher
++
++#include <iomanip>
+ 
+ #include "utils/OBJ.h"
+ 

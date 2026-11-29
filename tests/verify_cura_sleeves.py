@@ -10,6 +10,7 @@ The script returns a nonzero status if any slice or geometry check fails.
 """
 import argparse
 from collections import Counter
+import hashlib
 import json
 import math
 import os
@@ -22,63 +23,12 @@ import tempfile
 import numpy as np
 from igl.copyleft import cgal
 
+from cura_gcode import deposition_by_layer
 from measure_containment import read_stl, volume
 from measure_morph_components import material_components
 
 
-def deposition_by_layer(gcode):
-    counts = {}
-    first_print_z = {}
-    z = None
-    declared = None
-    current = None
-    mode = "absolute"
-    previous_e = 0.0
-    role = ""
-    version = None
-    with gcode.open(encoding="utf-8", errors="replace") as lines:
-        for line in lines:
-            text = line.strip()
-            if text.startswith(";Generated with "):
-                version = text.removeprefix(";Generated with ")
-            if text.startswith(";LAYER_COUNT:"):
-                declared = int(text.removeprefix(";LAYER_COUNT:"))
-            if text.startswith(";LAYER:"):
-                current = int(text[len(";LAYER:"):])
-                counts[current] = 0
-                role = ""
-            if text.startswith(";TYPE:"):
-                role = text[len(";TYPE:"):]
-            parts = text.partition(";")[0].split()
-            if not parts:
-                continue
-            command = parts[0]
-            if command == "M82":
-                mode = "absolute"
-            elif command == "M83":
-                mode = "relative"
-            elif command in ("G0", "G1", "G92"):
-                for part in parts[1:]:
-                    if part.startswith("Z"):
-                        z = float(part[1:])
-                extruder = next((p[1:] for p in parts[1:] if p.startswith("E")), None)
-                if extruder is None:
-                    continue
-                e = float(extruder)
-                delta = e if mode == "relative" else e - previous_e
-                previous_e = e if command == "G92" or mode == "absolute" else previous_e + e
-                # Exclude purge/retraction, skirt, support and travel. A model
-                # perimeter, fill or skin must actually deposit material on each layer.
-                if (current is not None and command == "G1" and delta > 0 and
-                        any(p.startswith(("X", "Y")) for p in parts[1:]) and
-                        role in {"WALL-INNER", "WALL-OUTER", "FILL", "SKIN", "TOP/BOTTOM", "IRONING", "GAP-FILL"}):
-                    counts[current] += 1
-                    if z is not None:
-                        first_print_z.setdefault(current, z)
-    return version, counts, declared, [first_print_z[i] for i in sorted(first_print_z)]
-
-
-def slice_model(cura, model, name, out, work, profile_dir=None, rotation_z=0):
+def slice_model(cura, model, name, out, work, profile_dir=None, rotation_z=0, engine=None):
     resources = cura / "share/cura/resources"
     definitions = resources / "definitions"
     profile = definitions / "fdmprinter.def.json"
@@ -90,7 +40,7 @@ def slice_model(cura, model, name, out, work, profile_dir=None, rotation_z=0):
     # extruder-scope defaults. Keep debug verbosity for every warning and error.
     # The shipped reset_flow_duration is declared as value=2.0 without a
     # default_value. This native CLI option also reads value for such keys.
-    command = [str(cura / "CuraEngine.exe"), "slice", "-vvv", "--force-read-nondefault"]
+    command = [str(engine or cura / "CuraEngine.exe"), "slice", "-vvv", "--force-read-nondefault"]
     if profile_dir is None:
         command += ["-j", str(profile), "-s", "layer_height=0.2", "-s", "layer_height_0=0.2",
                     "-s", "roofing_layer_count=1", "-s", "flooring_layer_count=1", "-s", "reset_flow_duration=2",
@@ -171,6 +121,7 @@ def measure_model(stl, host, host_faces, host_mm3):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cura", required=True, type=Path, help="Directory containing CuraEngine.exe and share/cura")
+    parser.add_argument("--engine", type=Path, help="Use a separate CuraEngine executable with the installed profile resources")
     parser.add_argument("--host", required=True, type=Path, help="Original solid tapered sleeve STL")
     parser.add_argument("--i2y", required=True, type=Path, help="Exported one-body I2Y STL")
     parser.add_argument("--schwarz-p", required=True, type=Path, help="Exported one-body Schwarz P STL")
@@ -189,6 +140,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     cura = args.cura.resolve()
+    engine = (args.engine or cura / "CuraEngine.exe").resolve(strict=True)
     host, host_faces, host_sha = read_stl(args.host)
     host_mm3 = volume(host, host_faces)
     if host_mm3 <= 0:
@@ -200,6 +152,7 @@ def main():
     # These are the independent baseline counts of the original unmodified fixtures.
     expected_euler = {"I2Y": -102, "SchwarzP": -46}
     report["expected_surface_euler_characteristic"] = expected_euler
+    report["engine_sha256"] = hashlib.sha256(engine.read_bytes()).hexdigest()
     variation = None
     if args.profile_dir:
         profile = json.loads((args.profile_dir / "global.def.json").read_text(encoding="utf-8"))["settings"]
@@ -229,7 +182,8 @@ def main():
             slices = []
             for run in range(1, args.slice_runs + 1):
                 label = name if run == 1 else f"{name}-run{run}"
-                slices.append(slice_model(cura, stl.resolve(), label, out, Path(temporary), args.profile_dir, args.rotation_z))
+                slices.append(slice_model(cura, stl.resolve(), label, out, Path(temporary), args.profile_dir,
+                                          args.rotation_z, engine))
             ok = (geometry.get("material_bodies") == 1 and geometry.get("outside_triangles") == 0 and
                   geometry["surface_euler_characteristic"] == expected_euler[name] and
                   geometry.get("outside_mm3") == 0 and abs(geometry["porosity_percent"] - 70) <= 0.1 and

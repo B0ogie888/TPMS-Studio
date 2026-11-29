@@ -1,0 +1,114 @@
+diff --git a/src/SkeletalTrapezoidation.cpp b/src/SkeletalTrapezoidation.cpp
+index 14f9e9d..2132d61 100644
+--- a/src/SkeletalTrapezoidation.cpp
++++ b/src/SkeletalTrapezoidation.cpp
+@@ -2039,15 +2039,13 @@ void SkeletalTrapezoidation::addToolpathSegment(const ExtrusionJunction& from, c
+     {
+         generated_toolpaths[inset_idx].back().junctions_.push_back(to);
+     }
++    // A centerline can be extruded in either direction. For a paired perimeter,
++    // keep the segment's original direction; the stitcher joins compatible ends later.
+     else if (
+-        ! force_new_path && shorterThen(generated_toolpaths[inset_idx].back().junctions_.back().p_ - to.p_, 10)
++        is_odd && ! force_new_path && shorterThen(generated_toolpaths[inset_idx].back().junctions_.back().p_ - to.p_, 10)
+         && std::abs(generated_toolpaths[inset_idx].back().junctions_.back().w_ - to.w_) < 10 && ! to_is_3way // force new path at 3way intersection
+     )
+     {
+-        if (! is_odd)
+-        {
+-            spdlog::error("Reversing even wall line causes it to be printed CCW instead of CW!");
+-        }
+         generated_toolpaths[inset_idx].back().junctions_.push_back(from);
+     }
+     else
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index c79194c..34fb5d1 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -16,6 +16,7 @@ set(TESTS_SRC_BASE
+         PathOrderMonotonicTest
+         TimeEstimateCalculatorTest
+         WallsComputationTest
++        SkeletalTrapezoidationTest
+ )
+ 
+ set(TESTS_SRC_INTEGRATION
+diff --git a/tests/SkeletalTrapezoidationTest.cpp b/tests/SkeletalTrapezoidationTest.cpp
+new file mode 100644
+index 0000000..bd60441
+--- /dev/null
++++ b/tests/SkeletalTrapezoidationTest.cpp
+@@ -0,0 +1,73 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++#include <gtest/gtest.h>
++
++#include "BeadingStrategy/DistributedBeadingStrategy.h"
++#include "SkeletalTrapezoidation.h"
++
++namespace cura
++{
++namespace
++{
++class JunctionTestWall : public SkeletalTrapezoidation
++{
++public:
++    explicit JunctionTestWall(const BeadingStrategy& strategy)
++        : SkeletalTrapezoidation(Shape{}, strategy, AngleRadians{ 0.2 }, 800, 100, 25, 400, 0, SectionType::WALL)
++    {
++        p_generated_toolpaths = &paths;
++    }
++
++    using SkeletalTrapezoidation::addToolpathSegment;
++    std::vector<VariableWidthLines> paths;
++};
++
++class SkeletalTrapezoidationTest : public ::testing::Test
++{
++protected:
++    DistributedBeadingStrategy strategy{ 400, 400, AngleRadians{ 0.2 }, Ratio{ 0.5 }, Ratio{ 0.5 }, 1 };
++    JunctionTestWall wall{ strategy };
++
++    const ExtrusionJunction a{ { 0, 0 }, 400, 0 };
++    const ExtrusionJunction b{ { 1000, 0 }, 380, 0 };
++    const ExtrusionJunction c{ { 1200, 400 }, 360, 0 };
++};
++
++TEST_F(SkeletalTrapezoidationTest, TailToTailEvenStartsNewOrientedLine)
++{
++    // Within both join tolerances even though the incoming segment points the other way.
++    const ExtrusionJunction near_b{ { 1003, 0 }, 383, 0 };
++    wall.addToolpathSegment(a, b, false, true, false, false);
++    wall.addToolpathSegment(c, near_b, false, false, false, false);
++
++    ASSERT_EQ(wall.paths.size(), 1u);
++    ASSERT_EQ(wall.paths.front().size(), 2u);
++    const auto& lines = wall.paths.front();
++    EXPECT_EQ(lines[0].junctions_, (std::vector<ExtrusionJunction>{ a, b }));
++    EXPECT_EQ(lines[1].junctions_, (std::vector<ExtrusionJunction>{ c, near_b }));
++    EXPECT_FALSE(lines[0].is_odd_);
++    EXPECT_FALSE(lines[1].is_odd_);
++}
++
++TEST_F(SkeletalTrapezoidationTest, TailToHeadEvenContinuesInOriginalDirection)
++{
++    wall.addToolpathSegment(a, b, false, true, false, false);
++    wall.addToolpathSegment(b, c, false, false, false, false);
++
++    ASSERT_EQ(wall.paths.size(), 1u);
++    ASSERT_EQ(wall.paths.front().size(), 1u);
++    EXPECT_EQ(wall.paths.front().front().junctions_, (std::vector<ExtrusionJunction>{ a, b, c }));
++}
++
++TEST_F(SkeletalTrapezoidationTest, TailToTailOddMayReverse)
++{
++    wall.addToolpathSegment(a, b, true, true, false, false);
++    wall.addToolpathSegment(c, b, true, false, false, false);
++
++    ASSERT_EQ(wall.paths.size(), 1u);
++    ASSERT_EQ(wall.paths.front().size(), 1u);
++    EXPECT_TRUE(wall.paths.front().front().is_odd_);
++    EXPECT_EQ(wall.paths.front().front().junctions_, (std::vector<ExtrusionJunction>{ a, b, c }));
++}
++} // namespace
++} // namespace cura
