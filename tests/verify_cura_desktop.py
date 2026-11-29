@@ -125,6 +125,7 @@ def main():
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--expected-version", default="5.11.0-tpms.1")
+    parser.add_argument("--offscreen", action="store_true", help="Use the private headless profile on a Windows runner without a display")
     opts = parser.parse_args()
     out = opts.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -142,6 +143,12 @@ def main():
         (plugin / "plugin.json").write_text(json.dumps(metadata), encoding="utf-8")
         env = dict(os.environ, TPMS_CURA_INSTALL=str(opts.cura.resolve()), TPMS_CURA_PROFILE_BASE=base,
                    TPMS_SMOKE_OUTPUT=str(out), TPMS_SMOKE_MODEL=str(opts.model.resolve(strict=True)))
+        if opts.offscreen:
+            # Cura's normal GL autodetection creates a QWindow even with --headless.
+            # In an offscreen session there is no viewport. Select Cura's published
+            # force_modern setting so the unused preflight does not require a display.
+            (private / "cura.cfg").write_text("[view]\nopengl_version_detect = force_modern\n", encoding="utf-8")
+            env.update(QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software", QT_OPENGL="software")
         # The real desktop command line opens an STL with spaces in the path.
         try:
             with (out / "launcher.log").open("wb") as launcher_log, subprocess.Popen(
@@ -158,12 +165,17 @@ def main():
                     (out / "error.txt").write_text("Cura Desktop timed out after 360 seconds", encoding="utf-8")
                     raise
         finally:
-            log = private / "cura.log"
-            if log.exists():
-                shutil.copyfile(log, out / log.name)
+            # The Windows distribution redirects early Python output one directory
+            # above the versioned profile, before the FileLogger plugin can start.
+            for log in (private / "cura.log", private.parent / "stdout.log", private.parent / "stderr.log"):
+                if log.is_file():
+                    shutil.copyfile(log, out / log.name)
+        (out / "process.json").write_text(json.dumps({"exit_code": exit_code, "hex_code": f"0x{exit_code & 0xffffffff:08X}",
+                                                       "headless": True, "offscreen": opts.offscreen}), encoding="utf-8")
         if exit_code or (out / "error.txt").exists() or not (out / "desktop.json").exists():
             error = out / "error.txt"
-            raise RuntimeError(error.read_text(encoding="utf-8") if error.exists() else "Desktop did not complete")
+            detail = error.read_text(encoding="utf-8") if error.exists() else "no completed Desktop report"
+            raise RuntimeError(f"Cura exited with {exit_code} (0x{exit_code & 0xffffffff:08X}): {detail}; see {out}")
     if file_hash(real_prefs) != original:
         raise RuntimeError("User Cura preferences changed during the test")
     report = json.loads((out / "desktop.json").read_text(encoding="utf-8"))
