@@ -46,15 +46,17 @@ internal static partial class MorphDiagnosticsWpf
             Require(Control<RadioButton>(ui,"StlMode").IsChecked == true, "The imported STL was not the active domain.");
             ExportDigest(ui,nestedPath);
             Plate nested = Plate.ReadStl(nestedPath);
-            Require(nested.IsSolid && nested.VolumeMm3 > 0 && nested.VolumeMm3 < body.VolumeMm3,
-                "The exported nested Gyroid did not reopen as a smaller solid.");
+            Require(nested.IsSolid && nested.FaceCount == 605472 &&
+                    Math.Abs(nested.VolumeMm3-7458.829749413672) < 1e-6,
+                "The nested Gyroid export changed its topology or material volume.");
             string project = Path.Combine(output,"Gyroid28-inner.tpms.json");
             ProjectFile.FromSpec(ProjectFile.Read(example).ToSpec(),false,body,Path.GetFileName(hostPath),null).Save(project);
             CheckGyroid28Host(ProjectFile.Read(project).RestorePlate());
             await Dispatcher.Yield(DispatcherPriority.Render);
             Snapshot(ui,artifacts,"Gyroid28-inner");
-            Console.WriteLine("WPF Gyroid 28 mm round trip: {0} -> {1} faces, {2:F9} -> {3:F9} mm3. Embedded host reopened.",
-                body.FaceCount,nested.FaceCount,body.VolumeMm3,nested.VolumeMm3);
+            Console.WriteLine(String.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "WPF Gyroid: bounds [0,28] mm on X/Y/Z; {0} -> {1} faces; {2:F9} -> {3:F9} mm3. Embedded host reopened.",
+                body.FaceCount,nested.FaceCount,body.VolumeMm3,nested.VolumeMm3));
         }
         finally { window.Hide(); }
     }

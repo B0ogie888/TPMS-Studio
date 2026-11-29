@@ -31,9 +31,7 @@ function New-Package([string]$name, [hashtable]$files) {
 }
 
 $shared = @{}
-foreach ($file in @('README.md','preview.png')) { $shared[$file] = Join-Path $PSScriptRoot $file }
-$license = Join-Path $PSScriptRoot 'LICENSE'
-if ([IO.File]::Exists($license)) { $shared['LICENSE'] = $license }
+foreach ($file in @('README.md','preview.png','LICENSE')) { $shared[$file] = Join-Path $PSScriptRoot $file }
 foreach ($directory in @('docs','examples')) {
     foreach ($file in (Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot $directory) -File)) {
         $shared["$directory/$($file.Name)"] = $file.FullName

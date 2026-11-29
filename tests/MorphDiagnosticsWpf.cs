@@ -310,6 +310,9 @@ internal static partial class MorphDiagnosticsWpf
     [STAThread]
     static int Main(string[] args)
     {
+        // A hosted Windows agent may have no GPU or active desktop session.
+        if (!Environment.UserInteractive || Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true")
+            System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         int exit = 0;
         app.Dispatcher.BeginInvoke(new Action(async delegate {

@@ -1,26 +1,65 @@
 name: Windows build and tests
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   package:
-    runs-on: windows-latest
+    name: Build, open the 605472-face Gyroid and verify STL containment
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: powershell
     steps:
       - uses: actions/checkout@v7
       - name: Test, build and package
-        shell: powershell
         run: |
           if ($env:GITHUB_REF_TYPE -eq 'tag') {
             .\package.ps1 -ExpectedTag $env:GITHUB_REF_NAME
           } else {
             .\package.ps1
           }
-      - name: Verify extracted Windows and source archives
-        shell: powershell
+      - name: Verify both archives and open the Gyroid in the packaged WPF application
         run: |
           $manifest = @(Get-ChildItem dist\*-SHA256SUMS.txt)
           if ($manifest.Count -ne 1) { throw 'Expected one release manifest.' }
-          .\tests\verify-release.ps1 -Manifest $manifest[0].FullName
+          .\tests\verify-release.ps1 -Manifest $manifest[0].FullName -GyroidArtifactsDirectory (Join-Path $env:RUNNER_TEMP 'gyroid-28')
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Measure the exported STL difference with CGAL
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.5.5 scipy==1.18.1 libigl==2.6.3
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install the geometry verification tools.' }
+          $files = Join-Path $env:RUNNER_TEMP 'gyroid-28'
+          $report = python tests/measure_containment.py "$files/Gyroid28.stl" "$files/Gyroid28-inner-Gyroid.stl"
+          if ($LASTEXITCODE -ne 0) { throw 'STL measurement failed.' }
+          $report | Set-Content dist/gyroid-containment.json -Encoding ASCII
+          $result = ($report -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($result.source_triangles -ne 605472 -or $result.difference_empty -ne $true -or
+              $result.difference_triangles -ne 0 -or $result.outside_mm3 -ne 0) { throw 'The nested STL failed containment.' }
+          $report
+          @(
+            '### Packaged Gyroid round trip'
+            'Windows Server 2025 x64, 28 x 28 x 28 mm, period 8 mm, wall 1 mm.'
+            "| Model | Triangles | Material volume (mm3) |"
+            "| --- | ---: | ---: |"
+            "| Reopened source STL | $($result.source_triangles) | $($result.source_mm3) |"
+            "| Nested Gyroid STL | $($result.export_triangles) | $($result.export_mm3) |"
+            ''
+            "CGAL difference: $($result.difference_triangles) faces, $($result.outside_mm3) mm3 outside."
+          ) | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gyroid-containment
+          path: dist/gyroid-containment.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           name: TPMS-Studio

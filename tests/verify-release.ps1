@@ -1,4 +1,7 @@
-param([Parameter(Mandatory=$true)][string]$Manifest)
+param(
+    [Parameter(Mandatory=$true)][string]$Manifest,
+    [string]$GyroidArtifactsDirectory
+)
 $ErrorActionPreference = 'Stop'
 $manifestPath = (Resolve-Path -LiteralPath $Manifest).Path
 $name = [IO.Path]::GetFileName($manifestPath)
@@ -27,6 +30,11 @@ try {
     $source = Join-Path $scratch 'source'
     $exe = Join-Path $runtime 'TPMS-Studio.exe'
     if ([Diagnostics.FileVersionInfo]::GetVersionInfo($exe).ProductVersion -cne $version) { throw 'Incorrect packaged application version.' }
+    $license = Join-Path $runtime 'LICENSE'
+    if (!(Test-Path -LiteralPath $license -PathType Leaf) -or
+        [IO.File]::ReadAllText($license) -notmatch '(?m)^MIT License\s*$') {
+        throw 'The Windows archive must include the MIT license.'
+    }
     foreach ($file in (Get-ChildItem -LiteralPath $runtime -File -Recurse)) {
         if ($file.FullName -eq $exe) { continue }
         $relative = $file.FullName.Substring($runtime.Length + 1)
@@ -49,7 +57,7 @@ try {
     $wpf = Join-Path $source 'tests\run-morph-diagnostics-wpf.ps1'
     & $wpf -Exe $exe -Onboarding
     & $wpf -Exe $exe -SingleBody
-    & $wpf -Exe $exe -GyroidRoundTrip
+    & $wpf -Exe $exe -GyroidRoundTrip -ArtifactsDirectory $GyroidArtifactsDirectory
     Write-Output "Both archives passed verification: $version"
 } finally {
     if ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($scratch)) -eq $tempRoot) {

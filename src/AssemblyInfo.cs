@@ -1,7 +1,8 @@
 using System.Reflection;
 [assembly: AssemblyTitle("TPMS Studio")]
 [assembly: AssemblyProduct("TPMS Studio")]
-[assembly: AssemblyDescription("Desktop editor for periodic material specimens")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.23")]
-[assembly: AssemblyInformationalVersion("1.3.0-rc.1")]
+[assembly: AssemblyDescription("Design and export sheet-based TPMS structures inside a solid STL or a box.")]
+[assembly: AssemblyCopyright("Copyright © 2026 B0ogie888")]
+[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyInformationalVersion("0.1.0")]
