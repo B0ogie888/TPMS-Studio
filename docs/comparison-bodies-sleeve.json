@@ -1,0 +1,135 @@
+{
+  "release": "1.3.0-beta.21",
+  "host": "examples/tapered-sleeve.stl",
+  "period_mm": 8,
+  "target_void_percent_before_selection": 70,
+  "samples_per_period": 24,
+  "local_refinement": false,
+  "families": {
+    "I2Y": {
+      "host_sha256": "b970d714a42a6d2c0ab11dcd736ce5e8c8314cdefa45428d3fb651c00e413ebf",
+      "original_sha256": "6f1cf202aee0ee6304eca58271b04dbb9ef5e31aa05772d79e75d2dcfbfc85a9",
+      "exported_sha256": "868d1068e9f7741ca4f837bfc866738a07ea5ae426c1dbf96c7e294fc41b48c3",
+      "host_volume_mm3": 2719.1216188429794,
+      "bodies_before": 4,
+      "original_body_volumes_mm3": [
+        413.86302917727863,
+        404.181881326919,
+        0.0009379296906699702,
+        0.00028079736672020477
+      ],
+      "original_material_mm3": 818.0461292312566,
+      "original_void_percent": 69.9150592028559,
+      "kept_ids": [
+        1
+      ],
+      "bodies_after": 1,
+      "exported_material_mm3": 413.86302917727863,
+      "exported_void_percent": 84.7795322463957,
+      "triangles_after": 176226,
+      "retained_share_of_material_percent": 50.5916493445423,
+      "source_selection_matches": true,
+      "outside_triangles": 0,
+      "outside_mm3": 0.0,
+      "pore_after": {
+        "host_sha256": "b970d714a42a6d2c0ab11dcd736ce5e8c8314cdefa45428d3fb651c00e413ebf",
+        "material_sha256": "868d1068e9f7741ca4f837bfc866738a07ea5ae426c1dbf96c7e294fc41b48c3",
+        "axis": "Z",
+        "section_order_mm": [
+          3.0,
+          9.0
+        ],
+        "entry": {
+          "section_mm": 3.0,
+          "point_mm": [
+            5.745887811366305,
+            1.0142091830446325,
+            3.0
+          ]
+        },
+        "exit": {
+          "section_mm": 9.0,
+          "point_mm": [
+            6.352284186568587,
+            -1.3888787837755936,
+            9.0
+          ]
+        },
+        "entry_winding_host": 0.9999999999999994,
+        "entry_winding_material": 2.4033797548688243e-16,
+        "continuous_sphere_path": {
+          "path_diameter_lower_mm": 2.6029354280653694,
+          "path_diameter_upper_mm": 2.602936777072442,
+          "tightest_sample_mm": [
+            6.352284186568587,
+            -1.3888787837755936,
+            9.0
+          ],
+          "nearest_surface_mm": [
+            7.269936431757316,
+            -1.7443954641887796,
+            9.851670247269222
+          ],
+          "path_vertices": 41,
+          "distance_evaluations": 58,
+          "path_length_mm": 7.93888756713949,
+          "seed_winding_number": 1.0000000000000144,
+          "radius_tolerance_mm": 1e-06,
+          "nearest_boundary": "material",
+          "nearest_face_zero_based": 147006
+        },
+        "path_csv_sha256": "05f2b0026f76d335b42aab554996478ee22cd14975769898c5f4a6026a005097",
+        "requested_diameter_mm": 2.0,
+        "requested_diameter_passes": true
+      }
+    },
+    "PMY": {
+      "host_sha256": "b970d714a42a6d2c0ab11dcd736ce5e8c8314cdefa45428d3fb651c00e413ebf",
+      "original_sha256": "721a14353c3e1fa7b9b6a1b0a2335e6194fd0540475aa0164f496fe57068444c",
+      "exported_sha256": "025c46bbabc8691c032244bb29008b23e159dd44c1183a24899ab84adc1954e5",
+      "host_volume_mm3": 2719.1216188429794,
+      "bodies_before": 3,
+      "original_body_volumes_mm3": [
+        814.618738321493,
+        1.1095504983338309e-05,
+        9.021030378382104e-06
+      ],
+      "original_material_mm3": 814.6187584380283,
+      "original_void_percent": 70.04110618690682,
+      "kept_ids": [
+        1
+      ],
+      "bodies_after": 1,
+      "exported_material_mm3": 814.618738321493,
+      "exported_void_percent": 70.04110692672425,
+      "triangles_after": 349974,
+      "retained_share_of_material_percent": 99.9999975305583,
+      "source_selection_matches": true,
+      "outside_triangles": 0,
+      "outside_mm3": 0.0
+    },
+    "SchwarzCLP": {
+      "host_sha256": "b970d714a42a6d2c0ab11dcd736ce5e8c8314cdefa45428d3fb651c00e413ebf",
+      "original_sha256": "290122c0864dcbffe7f1d8af4e1ba3fef83d21985be29db357ba5a862c464e44",
+      "exported_sha256": "290122c0864dcbffe7f1d8af4e1ba3fef83d21985be29db357ba5a862c464e44",
+      "host_volume_mm3": 2719.1216188429794,
+      "bodies_before": 1,
+      "original_body_volumes_mm3": [
+        816.9848942496945
+      ],
+      "original_material_mm3": 816.9848942496945,
+      "original_void_percent": 69.95408779849531,
+      "kept_ids": [
+        1
+      ],
+      "bodies_after": 1,
+      "exported_material_mm3": 816.9848942496945,
+      "exported_void_percent": 69.95408779849531,
+      "triangles_after": 250956,
+      "retained_share_of_material_percent": 99.99999999999999,
+      "source_selection_matches": true,
+      "outside_triangles": 0,
+      "outside_mm3": 0.0
+    }
+  }
+}

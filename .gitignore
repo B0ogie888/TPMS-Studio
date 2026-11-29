@@ -1,0 +1,10 @@
+/bin/
+/dist/
+/obj/
+/.vs/
+/.idea/
+__pycache__/
+*.py[cod]
+/tests/.run-*/
+*.user
+*.suo

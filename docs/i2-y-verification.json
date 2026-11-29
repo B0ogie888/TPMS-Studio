@@ -1,0 +1,58 @@
+{
+  "family": "I2-Y**",
+  "period_mm": 8,
+  "samples_per_period": 24,
+  "target_porosity_percent": 70,
+  "exports": {
+    "box": {
+      "sha256": "d736ac61e4b680792af284452617ce488653b92bae4e55a9b24c2b35e93b02d6",
+      "triangles": 228864,
+      "material_mm3": 616.1364488550074,
+      "material_bodies": 2,
+      "largest_body_mm3": 308.0682251966313,
+      "porosity_percent": 69.91521245825159,
+      "bounds_min_mm": [
+        -8.0,
+        -8.0,
+        -2.0
+      ],
+      "bounds_max_mm": [
+        8.0,
+        8.0,
+        6.0
+      ],
+      "unpaired_edges": 0,
+      "orientation_errors": 0,
+      "nonmanifold_vertices": 0,
+      "high_local_identical": true,
+      "file": "I2-Y-example.stl",
+      "component_volumes_mm3": [
+        308.0682251966313,
+        308.0682236583761
+      ]
+    },
+    "sleeve": {
+      "sha256": "6f1cf202aee0ee6304eca58271b04dbb9ef5e31aa05772d79e75d2dcfbfc85a9",
+      "triangles": 358068,
+      "material_mm3": 818.0461292312566,
+      "material_bodies": 4,
+      "largest_body_mm3": 413.86302917727863,
+      "porosity_percent": 69.9150592028559,
+      "outside_mm3": 0.0,
+      "outside_triangles": 0,
+      "source": "examples/tapered-sleeve.stl",
+      "source_sha256": "b970d714a42a6d2c0ab11dcd736ce5e8c8314cdefa45428d3fb651c00e413ebf",
+      "unpaired_edges": 0,
+      "orientation_errors": 0,
+      "nonmanifold_vertices": 0,
+      "high_local_identical": true,
+      "file": "i2-y-tapered-sleeve-70.stl",
+      "component_volumes_mm3": [
+        413.86302917727863,
+        404.181881326919,
+        0.0009379296906699702,
+        0.00028079736672020477
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "source": "examples/tapered-sleeve.stl",
+  "source_sha256": "b970d714a42a6d2c0ab11dcd736ce5e8c8314cdefa45428d3fb651c00e413ebf",
+  "source_triangles": 384,
+  "source_volume_mm3": 2719.1216188429794,
+  "period_mm": 8,
+  "samples_per_period": 24,
+  "target_porosity_percent": 70,
+  "method": "Read and compare the binary high and local STL. Count positive material bodies including cavities and subtract the original STL in CGAL.",
+  "exports": {
+    "SplitP": {
+      "sha256": "161d8f83b0194cc151de14cff08e42f9154f7a706cc9e3a4cad268ac5e9eb6bf",
+      "triangles": 339840,
+      "material_mm3": 817.6854274276862,
+      "material_bodies": 5,
+      "largest_body_mm3": 817.640408786549,
+      "porosity_percent": 69.92832458242079,
+      "outside_mm3": 0.0,
+      "outside_triangles": 0,
+      "file": "split-p-tapered-sleeve-70.stl",
+      "high_local_identical": true
+    },
+    "Lidinoid": {
+      "sha256": "9e51c9a1d08c300adc4aa20b594348b5916138f9c141af1492700f01de05f4cb",
+      "triangles": 405594,
+      "material_mm3": 816.7052231055777,
+      "material_bodies": 2,
+      "largest_body_mm3": 816.7046832235402,
+      "porosity_percent": 69.96437314734396,
+      "outside_mm3": 0.0,
+      "outside_triangles": 0,
+      "file": "lidinoid-tapered-sleeve-70.stl",
+      "high_local_identical": true
+    }
+  }
+}

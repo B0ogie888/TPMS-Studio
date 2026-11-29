@@ -1,0 +1,781 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TPMS Studio" Width="1240" Height="830" MinWidth="920" MinHeight="680"
+        Background="#F1F4F3" FontFamily="Inter, Segoe UI" FontSize="13" Foreground="#172C2D"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#23403F"/>
+      <Setter Property="BorderBrush" Value="#CDD8D5"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="13,7"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#36897F"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#119E92"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value=".8"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".42"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#14645C"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="#14645C"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="FontFamily" Value="Consolas"/><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="#1D3537"/>
+      <Setter Property="Padding" Value="9,0"/><Setter Property="Height" Value="32"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Background" Value="#FAFCFB"/><Setter Property="BorderBrush" Value="#CBD6D2"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+        <Border x:Name="Box" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="4">
+          <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+        </Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#168777"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Choice" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#4C605D"/><Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="4,7"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="1"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="B" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#E2EBE7"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="Background" Value="#FFFFFF"/><Setter TargetName="B" Property="BorderBrush" Value="#B8CDC5"/><Setter Property="Foreground" Value="#114F45"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#228C79"/></Trigger>
+           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".42"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Section" TargetType="TextBlock"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,11"/></Style>
+    <Style x:Key="Label" TargetType="TextBlock"><Setter Property="Foreground" Value="#4B605E"/><Setter Property="Margin" Value="0,0,0,5"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="Foreground" Value="#637775"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style x:Key="Stat" TargetType="TextBlock"><Setter Property="FontFamily" Value="Consolas"/><Setter Property="FontSize" Value="18"/><Setter Property="Margin" Value="0,4,0,0"/></Style>
+  </Window.Resources>
+  <Grid>
+  <Grid x:Name="EditorPage" Background="#F1F4F3">
+    <Grid.RowDefinitions><RowDefinition Height="62"/><RowDefinition Height="*"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+    <Border x:Name="CommandBar" Background="White" BorderBrush="#D6DFDB" BorderThickness="0,0,0,1" Padding="22,0">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="OpenAdvisor" Content="Справка" ToolTip="Сравнить структуры по задачам и условиям испытаний (F1)" Margin="0,0,10,0"/>
+          <Button x:Name="OpenButton" Content="Открыть проект" ToolTip="Открыть проект (Ctrl+O)" Margin="0,0,6,0"/>
+          <Button x:Name="ImportButton" Content="Импорт формы STL" ToolTip="Выбрать замкнутую STL-деталь для заполнения структурой (Ctrl+I)" Margin="0,0,6,0"/>
+          <Button x:Name="SaveButton" Content="Сохранить проект" ToolTip="Сохранить настройки и исходную форму для дальнейшего редактирования (Ctrl+S)" Margin="0,0,12,0"/>
+          <Button x:Name="ExportButton" Content="↓   Экспорт STL" ToolTipService.ShowOnDisabled="True">
+            <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Primary}">
+              <Setter Property="ToolTip" Value="Сохранить построенную 3D-модель в миллиметрах (Ctrl+E)"/>
+              <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="ToolTip" Value="Экспорт станет доступен после построения модели по текущим параметрам."/></Trigger></Style.Triggers>
+            </Style></Button.Style>
+          </Button>
+        </StackPanel>
+        <Grid VerticalAlignment="Center">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Border Background="#164F48" Width="34" Height="34" CornerRadius="8"><Viewbox Margin="5"><Canvas Width="24" Height="24">
+            <Path Data="M 2,9 L 12,3 L 22,9 L 12,15 Z M 2,13 L 12,19 L 22,13 M 2,17 L 12,23 L 22,17" Stroke="#D4F4CE" StrokeThickness="1.7" StrokeLineJoin="Round"/>
+          </Canvas></Viewbox></Border>
+          <TextBlock x:Name="AppName" Grid.Column="1" Text="TPMS Studio" FontSize="21" FontWeight="SemiBold" Margin="10,0,16,0" VerticalAlignment="Center"/>
+          <Border Grid.Column="2" Width="1" Height="20" Background="#D4DEDA"/>
+          <TextBlock x:Name="ProjectLabel" Grid.Column="3" Text="Новый проект" Foreground="#647571" Margin="15,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        </Grid>
+      </DockPanel>
+    </Border>
+    <Grid x:Name="EditorArea" Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Background="#FBFCFB" BorderBrush="#D4DEDA" BorderThickness="0,0,1,0">
+        <DockPanel>
+          <Border DockPanel.Dock="Bottom" Padding="20,12" BorderThickness="0,1,0,0" BorderBrush="#DCE3DF" Visibility="{Binding Visibility, ElementName=ParameterScroll}">
+            <Grid>
+              <Button x:Name="BuildButton" Height="37" Style="{StaticResource Primary}" Content="Построить модель" ToolTip="Построить по текущим параметрам (Ctrl+Enter)"/>
+              <Button x:Name="CancelBuildButton" Height="37" Visibility="Collapsed" Content="Отменить построение" ToolTip="Остановить текущий расчёт (Esc)"/>
+            </Grid>
+          </Border>
+          <Grid>
+          <ScrollViewer x:Name="ParameterScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="20,20,18,12">
+            <StackPanel>
+              <StackPanel x:Name="CatalogPanel">
+              <DockPanel Margin="0,0,0,8">
+                <Button x:Name="EditorPairOpen" DockPanel.Dock="Right" Content="Сравнить" Padding="7,2" Margin="8,0,0,0" FontSize="12" ToolTip="Сравнить два семейства на текущей форме"/>
+                <TextBlock x:Name="CatalogCount" DockPanel.Dock="Right" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                <TextBlock Text="Каталог структур" Style="{StaticResource Section}" Margin="0"/>
+              </DockPanel>
+              <TextBlock x:Name="CategoryLabel" Text="Область применения" Style="{StaticResource Label}"/>
+              <ComboBox x:Name="Category" Height="30" Padding="8,3" VerticalContentAlignment="Center" Margin="0,0,0,7" AutomationProperties.LabeledBy="{Binding ElementName=CategoryLabel}"/>
+              <TextBlock x:Name="FamilyLabel" Text="Структура" Style="{StaticResource Label}"/>
+              <ComboBox x:Name="SurfaceChoices" Height="30" Padding="8,3" VerticalContentAlignment="Center" DisplayMemberPath="Value" SelectedValuePath="Key" TextSearch.TextPath="Value" AutomationProperties.LabeledBy="{Binding ElementName=FamilyLabel}"/>
+              <TextBlock x:Name="CatalogNote" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="1,7,1,0"/>
+              <Expander x:Name="FamilyGuide" Header="Как выбрать структуру" Margin="0,8,0,0" FontSize="12">
+                <StackPanel Margin="5,6,5,2">
+                  <TextBlock x:Name="CatalogGroupHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                  <TextBlock x:Name="CatalogGuide" TextWrapping="Wrap" LineHeight="18" Foreground="#354F4B"/>
+                  <Button x:Name="CatalogAdvisor" Content="Сравнить структуры по задаче" HorizontalAlignment="Left" Margin="0,7,0,0" Padding="9,4"/>
+                  <Button x:Name="CatalogSource" Content="Открыть исследование ↗" HorizontalAlignment="Left" Margin="0,7,0,0" Padding="9,4"/>
+                </StackPanel>
+              </Expander>
+              </StackPanel>
+              <TextBlock Text="Режим построения" Style="{StaticResource Section}" Margin="0,14,0,6"/>
+              <Border CornerRadius="5" Background="#E9EFEC" Padding="2">
+                <UniformGrid Columns="2">
+                  <RadioButton x:Name="WallMode" GroupName="WallControl" Content="Толщина стенки" Style="{StaticResource Choice}" IsChecked="True"/>
+                  <RadioButton x:Name="PorosityMode" GroupName="WallControl" Content="Целевая пористость" Style="{StaticResource Choice}"/>
+                  <RadioButton x:Name="GradeMode" GroupName="WallControl" Content="Зоны пористости" Style="{StaticResource Choice}" ToolTipService.ShowOnDisabled="True"/>
+                  <RadioButton x:Name="MorphMode" GroupName="WallControl" Content="Переход семейств" Style="{StaticResource Choice}" ToolTip="Плавный переход между двумя семействами по выбранной оси"/>
+                </UniformGrid>
+              </Border>
+              <TextBlock x:Name="ModeHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="1,4,0,0"/>
+              <Grid x:Name="MorphFamilies" Visibility="Collapsed" Margin="0,6,0,0">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="33"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="Начало" Style="{StaticResource Label}"/>
+                  <ComboBox x:Name="MorphFrom" Height="32" VerticalContentAlignment="Center" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Начальное семейство перехода" ToolTip="Семейство со стороны меньших координат. Выбор также меняет начальное семейство в каталоге. Если выбрать текущий конец, семейства поменяются местами."/>
+                </StackPanel>
+                <Button x:Name="SwapMorphFamilies" Grid.Column="1" Content="⇄" FontFamily="Segoe UI Symbol" FontSize="16" Margin="3,0" Height="32" Padding="0" VerticalAlignment="Bottom" ToolTip="Поменять местами начало и конец перехода" AutomationProperties.Name="Поменять местами семейства"/>
+                <StackPanel Grid.Column="2"><TextBlock Text="Конец" Style="{StaticResource Label}"/>
+                  <ComboBox x:Name="MorphTo" Height="32" VerticalContentAlignment="Center" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Конечное семейство перехода" ToolTip="Выберите структуру на конце перехода, со стороны больших координат выбранной оси."/>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,7,0,0">
+                  <CheckBox x:Name="MorphConnectedOnly" Content="Одна связная деталь" IsChecked="False" ToolTipService.ShowOnDisabled="True"/>
+                  <TextBlock x:Name="MorphConnectedHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed" Margin="1,3,1,0" Text="Останется крупнейшее тело, соединяющее оба края перехода, включая ветви, связанные через плато. Пористость считают по оставшемуся материалу и исходному объёму детали."/>
+                  <CheckBox x:Name="MorphBridgeBand" Content="Соединить материал внутри полосы" IsChecked="False" Margin="0,6,0,0" ToolTip="Добавить перемычки между фрагментами переходной полосы, чтобы она оставалась цельной после отсечения обоих плато."/>
+                  <TextBlock x:Name="MorphBridgeHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed" Margin="1,3,1,0" Text="Полоса должна оставаться одним телом после отсечения обоих плато. Генератор добавит перемычки внутри полосы, где они нужны. В STL сохраняется вся деталь вместе с плато."/>
+                </StackPanel>
+              </Grid>
+              <Grid Margin="0,7,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="Период ячейки, мм" Style="{StaticResource Label}"/><TextBox x:Name="Period" Text="8" ToolTip="Расстояние, через которое рисунок структуры повторяется по оси" AutomationProperties.Name="Период ячейки в миллиметрах"/></StackPanel>
+                <StackPanel x:Name="WallInput" Grid.Column="2"><TextBlock Text="Стенка, мм" Style="{StaticResource Label}"/><TextBox x:Name="Thickness" Text="1" ToolTip="Приближённая толщина листовой поверхности" AutomationProperties.Name="Толщина стенки в миллиметрах"/></StackPanel>
+                <StackPanel x:Name="PorosityInput" Grid.Column="2" Visibility="Collapsed"><TextBlock Text="Пористость, %" Style="{StaticResource Label}"/><TextBox x:Name="TargetPercent" Text="70" ToolTip="Целевая доля пустого объёма во всей детали" AutomationProperties.Name="Целевая пористость в процентах"/></StackPanel>
+                <StackPanel x:Name="GradeAxisInput" Grid.Column="2" Visibility="Collapsed">
+                  <TextBlock x:Name="GradeAxisLabel" Text="Ось зон" Style="{StaticResource Label}"/>
+                  <ComboBox x:Name="GradeAxis" Height="32" SelectedIndex="0" VerticalContentAlignment="Center" AutomationProperties.LabeledBy="{Binding ElementName=GradeAxisLabel}" ToolTip="При смене оси центры и ширины переходов сохраняют свою долю длины новой оси.">
+                    <ComboBoxItem Content="X"/><ComboBoxItem Content="Y"/><ComboBoxItem Content="Z"/>
+                  </ComboBox>
+                </StackPanel>
+              </Grid>
+              <CheckBox x:Name="SingleBodyMode" Visibility="Collapsed" Margin="0,8,0,0"
+                        Content="Одно тело при заданной пористости"
+                        ToolTip="Подобрать стенку по объёму крупнейшего связного тела. Только оно попадёт в STL."/>
+              <TextBlock x:Name="FitHint" Visibility="Collapsed" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="1,5,0,0"/>
+              <StackPanel x:Name="GradePanel" Visibility="Collapsed">
+                <StackPanel x:Name="GradePlacementPanel" Margin="0,7,0,0">
+                  <TextBlock Text="Размещение зон" Style="{StaticResource Label}"/>
+                  <UniformGrid Columns="2" Background="#E9EFEC">
+                    <RadioButton x:Name="AxisPlacement" GroupName="Placement" Content="Вдоль оси" Style="{StaticResource Choice}" IsChecked="True"/>
+                    <RadioButton x:Name="DepthPlacement" GroupName="Placement" Content="От поверхности STL" Style="{StaticResource Choice}"/>
+                  </UniformGrid>
+                </StackPanel>
+                <StackPanel x:Name="DepthPanel" Visibility="Collapsed" Margin="0,7,0,0">
+                  <Button x:Name="DepthChooseStl" Content="Выбрать STL детали…" Padding="7,4"/>
+                  <TextBlock x:Name="DepthSelectionInfo" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,4"/>
+                  <CheckBox x:Name="DepthPick" Content="Выбирать на исходной детали в 3D" Margin="0,3,0,4"/>
+                  <UniformGrid x:Name="DepthActions" Columns="3" Background="#E9EFEC">
+                    <RadioButton x:Name="DepthAdd" GroupName="PickTool" Content="Добавить" Style="{StaticResource Choice}" IsChecked="True"/>
+                    <RadioButton x:Name="DepthRemove" GroupName="PickTool" Content="Снять" Style="{StaticResource Choice}"/>
+                    <Button x:Name="DepthClear" Content="Очистить" Padding="3,2"/>
+                  </UniformGrid>
+                  <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="64"/></Grid.ColumnDefinitions>
+                    <ComboBox x:Name="DepthPickSize" SelectedIndex="1" Height="30" VerticalContentAlignment="Center" AutomationProperties.Name="Область выбора">
+                      <ComboBoxItem Content="Одна грань"/><ComboBoxItem Content="Связный гладкий участок"/>
+                    </ComboBox>
+                    <TextBox x:Name="DepthPickAngle" Grid.Column="1" Margin="5,0,0,0" Text="20" ToolTip="Предельный угол между нормалями соседних граней, в градусах" AutomationProperties.Name="Угол гладкого участка, градусы"/>
+                  </Grid>
+                  <TextBlock x:Name="DepthClickHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0" Text="Щелчок — выбор, перетаскивание — вращение. Угол гладкого участка задаётся в градусах."/>
+                </StackPanel>
+                <DockPanel x:Name="ZoneCountPanel" Margin="0,6,0,0">
+                  <UniformGrid DockPanel.Dock="Right" Columns="3" Width="126" Background="#E9EFEC">
+                    <RadioButton x:Name="Zones2" Content="2" GroupName="Zones" Style="{StaticResource Choice}" AutomationProperties.Name="Две зоны"/>
+                    <RadioButton x:Name="Zones3" Content="3" GroupName="Zones" Style="{StaticResource Choice}" AutomationProperties.Name="Три зоны" IsChecked="True"/>
+                    <RadioButton x:Name="Zones4" Content="4" GroupName="Zones" Style="{StaticResource Choice}" AutomationProperties.Name="Четыре зоны"/>
+                  </UniformGrid>
+                  <TextBlock Text="Число зон" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Button x:Name="GradeExample" Content="Задать образец" Margin="0,6,0,0" Padding="7,4"/>
+                <TextBlock x:Name="GradeTargetLabel" Text="Целевая пористость, %" Style="{StaticResource Label}" Margin="0,6,0,3"/>
+                <UniformGrid x:Name="GradeTargetsGrid" Rows="1">
+                  <TextBox x:Name="GradeTarget1" Text="50" Margin="0,0,3,0" AutomationProperties.Name="Целевая пористость 1, %"/>
+                  <TextBox x:Name="GradeTarget2" Text="65" Margin="2,0" AutomationProperties.Name="Целевая пористость 2, %"/>
+                  <TextBox x:Name="GradeTarget3" Text="80" Margin="2,0" AutomationProperties.Name="Целевая пористость 3, %"/>
+                  <TextBox x:Name="GradeTarget4" Text="80" Margin="2,0,0,0" AutomationProperties.Name="Целевая пористость 4, %"/>
+                </UniformGrid>
+                <Grid Margin="0,8,0,3">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <TextBlock x:Name="TransitionCenterTitle" Grid.Column="1" Text="Центр, мм" Style="{StaticResource Label}"/>
+                  <TextBlock Grid.Column="2" Text="Ширина, мм" Style="{StaticResource Label}"/>
+                  <TextBlock x:Name="GradeRow1" Grid.Row="1" Text="Переход 1–2" VerticalAlignment="Center" FontSize="12"/>
+                  <TextBox x:Name="GradeCenter1" Grid.Row="1" Grid.Column="1" Text="10" Margin="0,0,4,3" AutomationProperties.Name="Центр первого перехода, мм"/>
+                  <TextBox x:Name="GradeWidth1" Grid.Row="1" Grid.Column="2" Text="4" Margin="2,0,0,3" AutomationProperties.Name="Полная ширина первого перехода, мм"/>
+                  <TextBlock x:Name="GradeRow2" Grid.Row="2" Text="Переход 2–3" VerticalAlignment="Center" FontSize="12"/>
+                  <TextBox x:Name="GradeCenter2" Grid.Row="2" Grid.Column="1" Text="22" Margin="0,0,4,3" AutomationProperties.Name="Центр второго перехода, мм"/>
+                  <TextBox x:Name="GradeWidth2" Grid.Row="2" Grid.Column="2" Text="4" Margin="2,0,0,3" AutomationProperties.Name="Полная ширина второго перехода, мм"/>
+                  <TextBlock x:Name="GradeRow3" Grid.Row="3" Text="Переход 3–4" VerticalAlignment="Center" FontSize="12"/>
+                  <TextBox x:Name="GradeCenter3" Grid.Row="3" Grid.Column="1" Text="40" Margin="0,0,4,0" AutomationProperties.Name="Центр третьего перехода, мм"/>
+                  <TextBox x:Name="GradeWidth3" Grid.Row="3" Grid.Column="2" Text="6" Margin="2,0,0,0" AutomationProperties.Name="Полная ширина третьего перехода, мм"/>
+                </Grid>
+                <Grid x:Name="GradeBands" Height="7" Margin="0,5,0,4"/>
+                <TextBlock x:Name="GradeSpan" TextWrapping="Wrap" Style="{StaticResource Caption}"/>
+                <Button x:Name="GradeFit" Content="Разместить зоны по текущей длине" Margin="0,6,0,0" Padding="7,4"/>
+              </StackPanel>
+              <Border Background="#DBE3DF" Height="1" Margin="0,11"/>
+              <TextBlock Text="Область построения" Style="{StaticResource Section}"/>
+              <Border CornerRadius="5" Background="#E9EFEC" Padding="2"><UniformGrid Rows="1">
+                <RadioButton x:Name="Dimensions" GroupName="Bounds" Content="Габариты" Style="{StaticResource Choice}" IsChecked="True"/>
+                <RadioButton x:Name="Planes" GroupName="Bounds" Content="Плоскости" Style="{StaticResource Choice}"/>
+                <RadioButton x:Name="StlMode" GroupName="Bounds" Content="Из STL" Style="{StaticResource Choice}"/>
+              </UniformGrid></Border>
+              <StackPanel x:Name="PlatePanel" Visibility="Collapsed" Margin="0,10,0,0">
+                <TextBlock x:Name="PlateLabel" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                <TextBlock x:Name="PlateDetails" TextWrapping="Wrap" Margin="0,4,0,8" Style="{StaticResource Caption}"/>
+                  <TextBlock x:Name="StlResolution" TextWrapping="Wrap" Margin="0,0,0,8" Style="{StaticResource Caption}"/>
+                <Button x:Name="SelectPlate" Content="Выбрать STL…"/>
+              </StackPanel>
+              <Grid x:Name="AxisGrid" Margin="0,9,0,0"/>
+              <Border Background="#DBE3DF" Height="1" Margin="0,11"/>
+              <TextBlock Text="Детализация сетки" Style="{StaticResource Section}"/>
+              <Border CornerRadius="5" Background="#E9EFEC" Padding="2"><UniformGrid Rows="1">
+                <RadioButton x:Name="Low" GroupName="Quality" Content="Низкая" Style="{StaticResource Choice}"/>
+                <RadioButton x:Name="Mid" GroupName="Quality" Content="Средняя" Style="{StaticResource Choice}" IsChecked="True"/>
+                <RadioButton x:Name="High" GroupName="Quality" Content="Высокая" Style="{StaticResource Choice}"/>
+              </UniformGrid></Border>
+              <TextBlock x:Name="QualityHint" Margin="1,6,0,0" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              <CheckBox x:Name="LocalRefinement" Content="Локальное уточнение сетки" Margin="0,8,0,0"
+                ToolTip="Уточнять сетку в областях тонких стенок и узких пор до шага выбранной детализации."/>
+              <TextBlock x:Name="LocalRefinementHint" TextWrapping="Wrap" Margin="1,4,0,0" Style="{StaticResource Caption}"/>
+              <TextBlock x:Name="RefinementReport" Visibility="Collapsed" Margin="1,5,0,0" TextWrapping="Wrap"
+                         Foreground="#245D50" FontSize="12"/>
+            </StackPanel>
+          </ScrollViewer>
+          <Grid x:Name="RemovedInspector" Visibility="Collapsed" Margin="18,14,16,10">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <StackPanel>
+              <Button x:Name="RemovedClose" HorizontalAlignment="Left" Content="← К параметрам" Padding="8,4" ToolTip="Закрыть список и вернуть исходный вид камеры"/>
+              <TextBlock x:Name="RemovedHeading" Text="Исключённые тела" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,4"/>
+              <TextBlock Text="Оранжевым показаны исключённые фрагменты. Их видно сквозь деталь. Кольца отмечают положение мелких тел." Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              <Button x:Name="RemovedAll" Content="Показать все" HorizontalAlignment="Left" Padding="8,4" Margin="0,7,0,7" ToolTip="Показать все исключённые тела в общем виде"/>
+            </StackPanel>
+            <Grid Grid.Row="1" Margin="8,3,11,4"><Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition/><ColumnDefinition Width="64"/></Grid.ColumnDefinitions>
+              <TextBlock Text="№" Style="{StaticResource Caption}"/><TextBlock Grid.Column="1" Text="Объём, мм³" Style="{StaticResource Caption}"/><TextBlock Grid.Column="2" Text="Грани" Style="{StaticResource Caption}"/>
+            </Grid>
+            <ListBox x:Name="RemovedList" Grid.Row="2" SelectionMode="Single" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="Исключённые тела по убыванию объёма">
+              <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                  <Border x:Name="RowBorder" Padding="2,1" Background="Transparent" BorderThickness="3,0,0,0" BorderBrush="Transparent">
+                    <ContentPresenter HorizontalAlignment="Stretch"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RowBorder" Property="Background" Value="#EDF2EF"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter TargetName="RowBorder" Property="Background" Value="#FFDFAD"/>
+                      <Setter TargetName="RowBorder" Property="BorderBrush" Value="#A65216"/>
+                      <Setter Property="Foreground" Value="#45290E"/>
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value></Setter>
+              </Style></ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate><DataTemplate><Grid Margin="3,3">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition/><ColumnDefinition Width="58"/></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Id}"/><TextBlock Grid.Column="1" Text="{Binding VolumeText}"/><TextBlock Grid.Column="2" Text="{Binding TriangleCount}"/>
+              </Grid></DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Grid.Row="3" Margin="0,8,0,0">
+              <TextBlock x:Name="RemovedDetail" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Button x:Name="RemovedFocus" Content="Приблизить" Padding="8,4" ToolTip="Приблизить выбранное тело в его истинном положении"/>
+                <Button x:Name="RemovedOverview" Content="На детали" Padding="8,4" Margin="5,0,0,0" ToolTip="Показать положение выбранного тела на всей детали"/>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+          <ScrollViewer x:Name="PoreInspector" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,14,16,10">
+            <StackPanel>
+              <Button x:Name="PoreClose" Content="← К параметрам" HorizontalAlignment="Left" Padding="8,4"/>
+              <TextBlock Text="Путь через поры" FontSize="19" FontWeight="SemiBold" Margin="0,10,0,3"/>
+              <TextBlock Text="Пройдёт ли шар между двумя срезами через свободное пространство внутри исходной формы?" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              <UniformGrid Rows="1" Margin="0,12,0,2">
+                <Button x:Name="PoreIn" Content="Выбрать вход" Padding="6,5" Margin="0,0,3,0" BorderBrush="#267D60"/>
+                <Button x:Name="PoreOut" Content="Выбрать выход" Padding="6,5" Margin="3,0,0,0" BorderBrush="#AA652A"/>
+              </UniformGrid>
+              <TextBlock x:Name="PorePorts" TextWrapping="Wrap" Margin="0,4" FontSize="12"/>
+              <Button x:Name="PorePreset" Content="Использовать срезы перехода" HorizontalAlignment="Left" Padding="8,4" Margin="0,0,0,4"/>
+              <TextBlock x:Name="PoreEditing" Style="{StaticResource Section}" Margin="0,6,0,4"/>
+              <TextBlock Text="Ось и координата среза, мм" Style="{StaticResource Caption}"/>
+              <StackPanel Orientation="Horizontal" Margin="0,3,0,4">
+                <ComboBox x:Name="PoreAxis" Width="56" VerticalContentAlignment="Center" AutomationProperties.Name="Ось среза"><ComboBoxItem Content="X"/><ComboBoxItem Content="Y"/><ComboBoxItem Content="Z"/></ComboBox>
+                <TextBox x:Name="PorePosition" Width="92" Margin="5,0" AutomationProperties.Name="Координата среза, мм"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,2">
+                <RadioButton x:Name="PoreWhole" GroupName="PorePortScope" Content="Весь срез" IsChecked="True"/>
+                <RadioButton x:Name="PoreDisk" GroupName="PorePortScope" Content="Круглая область" Margin="12,0,0,0"/>
+              </StackPanel>
+              <StackPanel x:Name="PoreRadiusPanel" Orientation="Horizontal" Visibility="Collapsed" Margin="0,3">
+                <TextBlock Text="Радиус области, мм" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                <TextBox x:Name="PoreRadius" Width="66" Margin="6,0,0,0" Text="1,5" AutomationProperties.Name="Радиус области среза, мм"/>
+              </StackPanel>
+              <TextBlock x:Name="PorePickHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,6"/>
+              <TextBlock Text="Диаметр шара, мм" Style="{StaticResource Label}"/>
+              <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="PoreDiameter" Width="76" Text="0,5" AutomationProperties.Name="Диаметр шара в порах, мм"/>
+                <Button x:Name="PoreRun" Content="Проверить" Style="{StaticResource Primary}" Padding="10,4" Margin="6,0,0,0"/>
+                <Button x:Name="PoreCancel" Content="Отмена" Padding="6,4" Margin="5,0,0,0" Visibility="Collapsed"/>
+              </StackPanel>
+              <Border Background="#F0F5F4" BorderBrush="#D3DFDC" BorderThickness="1" CornerRadius="5" Padding="9,8" Margin="0,9,0,5">
+                <StackPanel>
+                  <TextBlock x:Name="PoreVerdict" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="PoreBounds" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Border>
+              <TextBlock x:Name="PoreDetails" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              <WrapPanel x:Name="PoreViewTools" Visibility="Collapsed" Margin="0,5,0,0">
+                <Button x:Name="PoreFocus" Content="К узкому месту" Padding="8,4"/>
+                <Button x:Name="PoreOverview" Content="Вся деталь" Padding="8,4" Margin="4,0,0,0"/>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer x:Name="PathInspector" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,14,16,10">
+            <StackPanel>
+              <Button x:Name="PathClose" Content="← К параметрам" HorizontalAlignment="Left" Padding="8,4" ToolTip="Закрыть проверку и восстановить вид камеры"/>
+              <TextBlock Text="Путь в материале" FontSize="19" FontWeight="SemiBold" Margin="0,10,0,3"/>
+              <TextBlock Text="Какой шар целиком помещается в материале на непрерывном пути от одного плато до другого?" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              <TextBlock x:Name="PathPlanes" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+              <TextBlock Text="Требуемый диаметр, мм" Style="{StaticResource Label}"/>
+              <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="PathDiameter" Width="82" Text="0,20" VerticalContentAlignment="Center" ToolTip="Положительное число в миллиметрах" AutomationProperties.Name="Диаметр пути в материале, мм"/>
+                <Button x:Name="PathRun" Content="Проверить" Style="{StaticResource Primary}" Padding="11,4" Margin="6,0,0,0" ToolTip="Проверить заданный диаметр. При необходимости программа автоматически ищет непрерывный путь или доказывает, что шар не пройдёт."/>
+                <Button x:Name="PathCancel" Content="Отмена" Visibility="Collapsed" Margin="5,0,0,0" Padding="7,4"/>
+              </StackPanel>
+              <Border Background="#F0F5F4" BorderBrush="#D3DFDC" BorderThickness="1" CornerRadius="5" Padding="9,8" Margin="0,9,0,5">
+                <StackPanel>
+                  <TextBlock x:Name="PathVerdict" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="PathBounds" TextWrapping="Wrap" Margin="0,3,0,0" FontSize="12"/>
+                </StackPanel>
+              </Border>
+              <TextBlock x:Name="PathProgress" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              <Button x:Name="PathRefine" Content="Уточнить общие границы" Padding="8,4" HorizontalAlignment="Left" Margin="0,4,0,0" ToolTip="Сузить интервал возможных диаметров на более мелкой общей сетке. Полученные ранее границы сохраняются."/>
+              <StackPanel x:Name="PathViewTools" Margin="0,10,0,0">
+                <CheckBox x:Name="PathShow" Content="Показать путь в 3D" IsChecked="True"/>
+                <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,4" TextWrapping="Wrap" Text="Голубая линия — путь центра шара. Кольцо отмечает узкое место. Вблизи видны вписанный шар и отрезок до стенки."/>
+                <WrapPanel>
+                  <Button x:Name="PathFocus" Content="К узкому месту" Padding="8,4"/>
+                  <Button x:Name="PathOverview" Content="Вся деталь" Padding="8,4" Margin="5,0,0,0"/>
+                </WrapPanel>
+                <TextBlock x:Name="PathDetails" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+              </StackPanel>
+              <Button x:Name="PathFile" Content="Проверить путь из CSV…" Padding="8,4" HorizontalAlignment="Left" Margin="0,10,0,0"
+                      ToolTip="Сверить маршрут с итоговой сеткой. Столбцы x_mm,y_mm,z_mm задают координаты центра шара между указанными сечениями."/>
+            </StackPanel>
+          </ScrollViewer>
+          </Grid>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Column="1" Margin="20,16,20,14">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid Margin="0,0,0,12">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock Text="3D-просмотр" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal">
+            <Button x:Name="PoreOpen" Content="Путь через поры" Visibility="Collapsed" Padding="8,5" Margin="0,0,8,0" FontSize="12" ToolTip="Выбрать вход и выход в 3D и проверить проход шара через пустоты детали"/>
+            <Button x:Name="ViewIso" Content="Изометрия" FontSize="12" Padding="9,5" ToolTip="Показать изометрию"/>
+            <Button x:Name="ViewTop" Content="Сверху" FontSize="12" Padding="9,5" Margin="4,0" ToolTip="Вид сверху по оси Z"/>
+            <Button x:Name="ViewFront" Content="Спереди" FontSize="12" Padding="9,5" ToolTip="Вид спереди"/>
+          </StackPanel>
+        </Grid>
+        <Border Grid.Row="1" Background="#101A23" CornerRadius="9" ClipToBounds="True" BorderBrush="#192C35" BorderThickness="1">
+          <Grid ClipToBounds="True">
+            <ContentControl x:Name="ViewportHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Margin="2"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="16,13" IsHitTestVisible="False" Background="#B3101A23">
+              <Ellipse Fill="#77DABE" Width="7" Height="7" Margin="0,0,7,0"/><TextBlock x:Name="SurfaceTitle" Foreground="#CEF2E6" FontFamily="Consolas" FontSize="14" Text="Gyroid"/>
+            </StackPanel>
+            <CheckBox x:Name="BoundsCheck" Content="Границы" IsChecked="True" Cursor="Hand" Foreground="#D0E1DF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16,13">
+              <CheckBox.Template><ControlTemplate TargetType="CheckBox">
+                <StackPanel Orientation="Horizontal" Background="#B3101A23">
+                  <Border x:Name="Mark" BorderBrush="#83B3A5" BorderThickness="1" CornerRadius="2" Width="15" Height="15" Margin="0,0,6,0">
+                    <Path x:Name="Tick" Visibility="Hidden" Stroke="#163A35" StrokeThickness="1.7" Data="M 2,6 L 5,9 L 10.5,3.5"/>
+                  </Border><ContentPresenter VerticalAlignment="Center"/>
+                </StackPanel>
+                <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Mark" Property="Background" Value="#99D9BD"/><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Mark" Property="BorderBrush" Value="White"/></Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate></CheckBox.Template>
+            </CheckBox>
+            <Border x:Name="StateBanner" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,44,12,0" Padding="11,6" CornerRadius="4" Background="#ED283E47">
+              <TextBlock x:Name="StateText" Foreground="#EFF9EE" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Border>
+            <Border IsHitTestVisible="False" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="14" Background="#B3101A23" Padding="3">
+              <TextBlock x:Name="ViewportHelp" Text="ЛКМ · вращение     Колесо · масштаб     ПКМ · сдвиг" FontSize="11" Foreground="#A1B8BE"/>
+            </Border>
+          </Grid>
+        </Border>
+        <Border x:Name="GradeReportPanel" Grid.Row="2" Visibility="Collapsed" Margin="0,7,0,0" Padding="10,6" BorderBrush="#D4DFDA" Background="#FBFCFB" BorderThickness="1" CornerRadius="6">
+          <StackPanel>
+            <TextBlock x:Name="GradeReportText" FontSize="12" TextWrapping="Wrap" Foreground="#26443F"/>
+            <WrapPanel>
+              <Button x:Name="PathOpen" Visibility="Collapsed" Margin="0,5,6,0" Padding="9,4" Content="Путь в материале" ToolTip="Проверить минимальный диаметр соединения между плато"/>
+              <Button x:Name="RemovedOpen" Visibility="Collapsed" Margin="0,5,0,0" Padding="9,4" Content="Посмотреть исключённые тела" ToolTip="Посмотреть фрагменты, исключённые из итогового STL"/>
+            </WrapPanel>
+            <Expander x:Name="ProfileExpander" Header="Продольный срез и профиль пористости" FontSize="12" Margin="0,4,0,0">
+              <ContentControl x:Name="GradeChartHost" Height="158" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+            </Expander>
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="3" Margin="0,7,0,0" Padding="14,10" BorderBrush="#D4DFDA" Background="#FBFCFB" BorderThickness="1" CornerRadius="6">
+          <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width=".7*"/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Габариты, мм" Style="{StaticResource Caption}"/><Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="SizeStat" Text="—" Style="{StaticResource Stat}"/></Viewbox></StackPanel>
+            <StackPanel Grid.Column="1" Margin="10,0,0,0"><TextBlock Text="Треугольники" Style="{StaticResource Caption}"/><TextBlock x:Name="FacesStat" Text="—" Style="{StaticResource Stat}"/></StackPanel>
+            <StackPanel Grid.Column="2" Margin="10,0,0,0"><TextBlock Text="Материал, см³" Style="{StaticResource Caption}"/><TextBlock x:Name="VolumeStat" Text="—" Style="{StaticResource Stat}"/></StackPanel>
+            <StackPanel Grid.Column="3" Margin="10,0,0,0" ToolTip="Доля свободного объёма внутри выбранных границ, рассчитанная по сетке"><TextBlock Text="Пористость" Style="{StaticResource Caption}"/><TextBlock x:Name="PorosityStat" Text="—" Style="{StaticResource Stat}"/></StackPanel>
+            <StackPanel Grid.Column="4" Margin="10,0,0,0" ToolTip="Количество отдельных связных объёмов материала в экспортируемой сетке. Внутренние полости входят в своё тело."><TextBlock Text="Тел в STL" Style="{StaticResource Caption}"/><TextBlock x:Name="BodyCountStat" Text="—" Style="{StaticResource Stat}" AutomationProperties.LiveSetting="Polite"/></StackPanel>
+          </Grid>
+          <StackPanel Visibility="{Binding Visibility, ElementName=ParameterScroll}">
+            <WrapPanel x:Name="EditorBodyActions" Visibility="Collapsed">
+              <Button x:Name="EditorLargestOpen" Content="Крупнейшее тело…" Margin="0,6,6,0" Padding="7,4" ToolTip="Посмотреть крупнейшее тело готовой модели и сохранить его отдельным STL"/>
+              <Button x:Name="EditorFitOne" Content="Подобрать стенку для одного тела" Margin="0,6,0,0" Padding="7,4" ToolTip="Перестроить одно тело с подбором стенки по целевой пористости"/>
+            </WrapPanel>
+            <TextBlock x:Name="SingleBodySummary" Visibility="Collapsed" Margin="0,6,0,0"
+                       TextWrapping="Wrap" Style="{StaticResource Caption}" AutomationProperties.LiveSetting="Polite"/>
+            <StackPanel x:Name="RefinementComparisonPanel" Visibility="Collapsed" Margin="0,6,0,0">
+              <Button x:Name="CompareHigh" HorizontalAlignment="Left" Content="Сравнить с высокой" Padding="7,4"
+                      ToolTip="Построить равномерную сетку на 24 отсчёта за период и сравнить объём и связность с текущей моделью"/>
+              <TextBlock x:Name="RefinementDifference" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+          </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="2" Background="#E8EFEB" BorderBrush="#D1DBD5" BorderThickness="0,1,0,0" Padding="16,3">
+      <DockPanel><TextBlock DockPanel.Dock="Right" Text="Единицы · мм" Foreground="#526A64" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+        <Button x:Name="CancelImportButton" DockPanel.Dock="Right" Visibility="Collapsed" Content="Отменить импорт" Padding="8,0" ToolTip="Остановить чтение STL (Esc)"/>
+        <TextBlock x:Name="Status" Foreground="#385B50" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+  <Grid x:Name="EditorLargestPage" Background="#F1F4F3" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Background="#163F3A" Padding="20,14"><DockPanel>
+      <Button x:Name="EditorLargestBack" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Вернуться в редактор" ToolTip="Вернуться к полной модели (Esc)"/>
+      <StackPanel><TextBlock Text="Крупнейшее тело" Foreground="White" FontSize="21" FontWeight="SemiBold"/>
+        <TextBlock x:Name="EditorLargestSource" Foreground="#C5DBD4" TextWrapping="Wrap" Margin="0,3,10,0"/></StackPanel>
+    </DockPanel></Border>
+    <ContentControl x:Name="EditorLargestViewport" Grid.Row="1" Margin="14,12" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+    <Border Grid.Row="2" Background="White" Padding="20,12"><DockPanel>
+      <Button x:Name="EditorLargestExport" DockPanel.Dock="Right" Content="Экспорт тела в STL" Style="{StaticResource Primary}" VerticalAlignment="Center"/>
+      <StackPanel VerticalAlignment="Center" Margin="0,0,12,0"><TextBlock x:Name="EditorLargestMeasures" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        <TextBlock x:Name="EditorLargestStatus" Margin="0,4,0,0" Style="{StaticResource Caption}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/></StackPanel>
+    </DockPanel></Border>
+  </Grid>
+  <Grid x:Name="AdvisorPage" Background="#F1F4F3" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    <Grid.Resources>
+      <Style x:Key="DetailLabel" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#265148"/>
+        <Setter Property="Margin" Value="0,15,0,4"/><Setter Property="FontSize" Value="14"/>
+      </Style>
+      <Style x:Key="DetailText" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="19"/>
+        <Setter Property="Foreground" Value="#354D48"/>
+      </Style>
+    </Grid.Resources>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <Border Background="#163F3A" Padding="24,15">
+      <DockPanel>
+        <Button x:Name="AdvisorBack" DockPanel.Dock="Right" Content="Вернуться в редактор" ToolTip="Вернуться к модели (Esc)" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="TPMS Studio" FontSize="18" FontWeight="SemiBold" Foreground="White"/>
+          <Border Width="1" Background="#55756F" Margin="15,1"/>
+          <TextBlock Text="Справка" FontSize="15" Foreground="#D5E5DE" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Border Grid.Row="1" Background="#FAFCFA" BorderThickness="0,0,0,1" BorderBrush="#CCDAD3" Padding="24,15,24,12">
+      <StackPanel>
+        <TextBlock Text="Как выбрать структуру" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,3"/>
+        <TextBlock Text="Выберите область и задачу, чтобы сопоставить результаты испытаний." Foreground="#4A605A" TextWrapping="Wrap"/>
+        <DockPanel Margin="0,11,0,0">
+        <Button x:Name="AdvisorPairOpen" DockPanel.Dock="Right" Content="Сравнить на моей детали" Padding="11,5" ToolTip="Построить два семейства из выбранного сравнения внутри текущей формы"/>
+        <ListBox x:Name="AdvisorGroups" AutomationProperties.Name="Область применения" HorizontalAlignment="Left" BorderThickness="0" Background="Transparent" KeyboardNavigation.DirectionalNavigation="Contained" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#36514B"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+              <Border x:Name="Chip" Background="#EEF3EF" BorderBrush="#D3DED8" BorderThickness="1" CornerRadius="5" Padding="13,6" Margin="0,0,6,0">
+                <ContentPresenter/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#43887A"/></Trigger>
+                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Chip" Property="Background" Value="#15645A"/><Setter TargetName="Chip" Property="BorderBrush" Value="#15645A"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#C88734"/><Setter TargetName="Chip" Property="BorderThickness" Value="2"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+          </Style></ListBox.ItemContainerStyle>
+        </ListBox>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+    <Grid Grid.Row="2" Margin="20,12,20,16">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="0.89*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="1.11*"/></Grid.ColumnDefinitions>
+      <Border Background="#FBFCFB" CornerRadius="6" BorderBrush="#CFDCD5" BorderThickness="1">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" Background="#E7EFEA">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <TextBlock Text="Задача" FontWeight="SemiBold" Padding="14,9,5,9"/>
+            <TextBlock Grid.Column="1" Text="Что сравнить" FontWeight="SemiBold" Padding="7,9,9,9"/>
+          </Grid>
+          <ListBox x:Name="AdvisorCases" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Задачи и структуры для сравнения">
+            <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+              <Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+              <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                <Border x:Name="Row" Background="Transparent" BorderBrush="#DCE6DF" BorderThickness="0,0,0,1">
+                  <Grid><Border x:Name="SelectionMark" Width="3" HorizontalAlignment="Left" Background="Transparent"/><ContentPresenter/></Grid>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#F0F6F2"/></Trigger>
+                  <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#DAECE2"/><Setter TargetName="SelectionMark" Property="Background" Value="#117264"/></Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#2D8576"/><Setter TargetName="Row" Property="BorderThickness" Value="1"/></Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate></Setter.Value></Setter>
+            </Style></ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate><DataTemplate>
+              <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Comparison.Task}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="14,12,7,12"/>
+                <TextBlock Text="{Binding Families}" Grid.Column="1" TextWrapping="Wrap" Foreground="#426258" Margin="7,12,9,12"/>
+              </Grid>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+      <Border Grid.Column="2" CornerRadius="6" BorderBrush="#CFDCD5" BorderThickness="1" Background="White">
+        <DockPanel LastChildFill="True">
+          <Border DockPanel.Dock="Bottom" Background="#F2F7F3" BorderBrush="#D6E2DA" BorderThickness="0,1,0,0" Padding="14,9">
+            <StackPanel>
+              <TextBlock x:Name="AdvisorApplyLabel" Text="Выбрать для модели" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+              <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <ComboBox x:Name="AdvisorFamily" Height="30" DisplayMemberPath="Value" SelectedValuePath="Key" VerticalContentAlignment="Center" AutomationProperties.LabeledBy="{Binding ElementName=AdvisorApplyLabel}"/>
+                <Button x:Name="AdvisorApply" Grid.Column="1" Content="Применить к модели" ToolTip="Вернуться в редактор с выбранным семейством" Style="{StaticResource Primary}" Margin="7,0,0,0" Padding="10,4"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+          <ScrollViewer x:Name="AdvisorDetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="17,12,17,12" Focusable="True" AutomationProperties.Name="Результаты и условия сравнения">
+            <StackPanel x:Name="AdvisorDetail">
+              <TextBlock x:Name="AdvisorTitle" Text="{Binding Task}" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="20"/>
+              <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Foreground="#1F4038" FontSize="14" LineHeight="20" Margin="0,5,0,0"/>
+              <TextBlock Text="Что показало исследование" Style="{StaticResource DetailLabel}"/>
+              <TextBlock Text="{Binding Evidence}" Style="{StaticResource DetailText}"/>
+              <Border x:Name="AdvisorChart" Background="#EEF5F0" Padding="11,9" Margin="0,8,0,0" CornerRadius="4" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock Text="{Binding Metric}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#275349" Margin="0,0,0,5"/>
+                  <TextBlock x:Name="AdvisorScale" Style="{StaticResource Caption}" Visibility="Collapsed" Margin="0,0,0,3"/>
+                  <ItemsControl x:Name="AdvisorMeasures" Grid.IsSharedSizeScope="True">
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                      <Grid Margin="0,2"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="SeriesName"/><ColumnDefinition/><ColumnDefinition Width="Auto" SharedSizeGroup="SeriesValue"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" FontSize="12" MaxWidth="140" TextWrapping="Wrap" Margin="0,0,7,0"/>
+                        <Grid Grid.Column="1" Height="7" Background="#DCE8DF" VerticalAlignment="Center">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding Filled}"/><ColumnDefinition Width="{Binding Remaining}"/></Grid.ColumnDefinitions>
+                          <Border><Border.Style><Style TargetType="Border">
+                            <Setter Property="Background" Value="#31816F"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding IsReference}" Value="True"><Setter Property="Background" Value="#886635"/></DataTrigger></Style.Triggers>
+                          </Style></Border.Style></Border>
+                        </Grid>
+                        <TextBlock Grid.Column="2" Text="{Binding Amount}" FontSize="12" Margin="8,0,0,0" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                      </Grid>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Условия сравнения" Style="{StaticResource DetailLabel}"/>
+              <TextBlock Text="{Binding Conditions}" Style="{StaticResource DetailText}"/>
+              <TextBlock Text="Что учесть при выборе" Style="{StaticResource DetailLabel}"/>
+              <TextBlock Text="{Binding Caveat}" Style="{StaticResource DetailText}"/>
+              <TextBlock Text="Первоисточник" Style="{StaticResource DetailLabel}"/>
+              <Button x:Name="AdvisorSource" HorizontalAlignment="Left" Margin="0,0,0,2" Padding="9,5" ToolTip="{Binding SourceUrl}">
+                <DockPanel><TextBlock DockPanel.Dock="Right" Text="↗" Margin="7,0,0,0" Foreground="#387666"/><TextBlock Text="{Binding SourceTitle}" TextWrapping="Wrap"/></DockPanel>
+              </Button>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+  <Grid x:Name="PairPage" Visibility="Collapsed" Background="#F3F5F3" KeyboardNavigation.TabNavigation="Cycle">
+    <Grid.Resources>
+      <Style x:Key="PairSurface" TargetType="Border">
+        <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#CFDCD5"/>
+        <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="6"/>
+      </Style>
+      <Style x:Key="PairSelect" TargetType="ComboBox">
+        <Setter Property="Height" Value="32"/><Setter Property="Padding" Value="8,3"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+      </Style>
+      <DataTemplate x:Key="PairMetricRow">
+        <Grid Margin="0,2"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Key}" Foreground="#49605B"/>
+          <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" Margin="8,0,0,0"/>
+        </Grid>
+      </DataTemplate>
+    </Grid.Resources>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <Border Background="#163F3A" Padding="22,12">
+      <DockPanel>
+        <Button x:Name="PairBack" DockPanel.Dock="Right" Padding="11,6" VerticalAlignment="Center"/>
+        <TextBlock x:Name="PairSelectionNote" DockPanel.Dock="Right" VerticalAlignment="Center"
+                   Margin="12,0" Foreground="White" TextWrapping="Wrap" MaxWidth="270" Visibility="Collapsed"
+                   Text="Чтобы сохранить отбор тел, экспортируйте STL до выхода из сравнения."/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="TPMS Studio" FontSize="17" FontWeight="SemiBold" Foreground="White"/>
+          <Border Width="1" Background="#55756F" Margin="15,2"/>
+          <TextBlock Text="Сравнение структур" FontSize="14" Foreground="#D9E9E3"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <ScrollViewer x:Name="PairScroll" Grid.Row="1" Padding="20,11,20,15" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock Text="Сравнить на моей детали" FontSize="25" FontWeight="SemiBold"/>
+        <TextBlock x:Name="PairDomain" Foreground="#425D55" TextWrapping="Wrap" Margin="0,3,0,0"/>
+        <TextBlock x:Name="PairModeNote" Foreground="#425D55" TextWrapping="Wrap" Margin="0,2,0,0"/>
+        <Border Style="{StaticResource PairSurface}" Padding="13,9" Margin="0,10,0,10">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.28*"/><ColumnDefinition Width="1.28*"/><ColumnDefinition Width=".82*"/><ColumnDefinition Width=".9*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,8,0"><TextBlock Text="Первое семейство" Style="{StaticResource Label}"/>
+              <ComboBox x:Name="PairFirst" Style="{StaticResource PairSelect}" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Первое семейство"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="0,0,8,0"><TextBlock Text="Второе семейство" Style="{StaticResource Label}"/>
+              <ComboBox x:Name="PairSecond" Style="{StaticResource PairSelect}" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Второе семейство"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Margin="0,0,8,0"><TextBlock Text="Период, мм" Style="{StaticResource Label}"/>
+              <TextBox x:Name="PairPeriod" AutomationProperties.Name="Общий период, мм"/>
+            </StackPanel>
+            <StackPanel Grid.Column="3" Margin="0,0,10,0"><TextBlock Text="Пористость, %" Style="{StaticResource Label}"/>
+              <TextBox x:Name="PairTarget" AutomationProperties.Name="Общая целевая пористость, %" ToolTip="Подбор стенки с допуском ±0,1 процентного пункта по пористости."/>
+            </StackPanel>
+            <Button x:Name="PairBuild" Grid.Column="4" Height="32" VerticalAlignment="Bottom" Content="Сравнить" Style="{StaticResource Primary}" ToolTip="Построить оба варианта (Ctrl+Enter)"/>
+            <Button x:Name="PairCancel" Grid.Column="4" Height="32" VerticalAlignment="Bottom" Content="Отменить" Visibility="Collapsed" ToolTip="Остановить расчёт (Esc)"/>
+            <CheckBox x:Name="PairSingleBody" Grid.Row="1" Grid.ColumnSpan="5" Margin="0,8,0,0"
+                      Content="Одно тело при заданной пористости"
+                      ToolTip="Для каждого семейства подбирать стенку по крупнейшему телу и сравнивать только это тело."/>
+          </Grid>
+        </Border>
+        <TextBlock x:Name="PairStatus" TextWrapping="Wrap" Foreground="#245B4E" Margin="1,0,0,8" AutomationProperties.LiveSetting="Polite"/>
+        <StackPanel x:Name="PairResults" Visibility="Collapsed">
+          <UniformGrid Rows="1" Columns="2">
+            <Border Style="{StaticResource PairSurface}" Margin="0,0,5,0" Padding="1">
+              <StackPanel>
+                <DockPanel Margin="12,5,7,5">
+                  <Button x:Name="PairExportA" Content="Экспорт STL" DockPanel.Dock="Right" Padding="8,3" FontSize="12" AutomationProperties.Name="Экспортировать STL первого семейства"/>
+                  <TextBlock x:Name="PairNameA" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ContentControl x:Name="PairViewA" Height="194" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" AutomationProperties.Name="Первая структура в 3D"/>
+                <ItemsControl x:Name="PairMetricsA" ItemTemplate="{StaticResource PairMetricRow}" Margin="11,5,11,7"/>
+                <TextBlock x:Name="PairFitA" Margin="11,0,11,7" Visibility="Collapsed" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                <DockPanel Margin="11,0,11,8">
+                  <Button x:Name="PairBodiesA" DockPanel.Dock="Left" Content="Показать тела" Padding="8,3" AutomationProperties.Name="Показать тела первой структуры"/>
+                  <TextBlock x:Name="PairKeptA" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource PairSurface}" Margin="5,0,0,0" Padding="1">
+              <StackPanel>
+                <DockPanel Margin="12,5,7,5">
+                  <Button x:Name="PairExportB" Content="Экспорт STL" DockPanel.Dock="Right" Padding="8,3" FontSize="12" AutomationProperties.Name="Экспортировать STL второго семейства"/>
+                  <TextBlock x:Name="PairNameB" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ContentControl x:Name="PairViewB" Height="194" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" AutomationProperties.Name="Вторая структура в 3D"/>
+                <ItemsControl x:Name="PairMetricsB" ItemTemplate="{StaticResource PairMetricRow}" Margin="11,5,11,7"/>
+                <TextBlock x:Name="PairFitB" Margin="11,0,11,7" Visibility="Collapsed" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                <DockPanel Margin="11,0,11,8">
+                  <Button x:Name="PairBodiesB" DockPanel.Dock="Left" Content="Показать тела" Padding="8,3" AutomationProperties.Name="Показать тела второй структуры"/>
+                  <TextBlock x:Name="PairKeptB" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+          <Border x:Name="PairBodyPanel" Style="{StaticResource PairSurface}" Padding="12,8" Margin="0,8,0,0" Visibility="Collapsed">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="PairBodyClose" DockPanel.Dock="Right" Content="Закрыть список" Padding="8,3" FontSize="12"/>
+                <TextBlock x:Name="PairBodyTitle" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
+              </DockPanel>
+              <TextBlock x:Name="PairBodySummary" Margin="0,3,0,7" Foreground="#3C5750" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.45*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                  <Grid Margin="7,0,12,3">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="0.65*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Тело" Style="{StaticResource Caption}"/>
+                    <TextBlock Grid.Column="1" Text="Объём, мм³" Style="{StaticResource Caption}"/>
+                    <TextBlock Grid.Column="2" Text="Материал, %" ToolTip="Доля тела в исходном объёме материала" Style="{StaticResource Caption}"/>
+                    <TextBlock Grid.Column="3" Text="Состояние" Style="{StaticResource Caption}"/>
+                  </Grid>
+                  <ListBox x:Name="PairBodyList" MaxHeight="115" MinHeight="28" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                           VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" AutomationProperties.Name="Связные тела по убыванию исходного объёма">
+                    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="5,2"/></Style></ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate><DataTemplate>
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="0.65*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Id}"/><TextBlock Grid.Column="1" Text="{Binding Volume}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Share}"/><TextBlock Grid.Column="3" Text="{Binding State}"/>
+                      </Grid>
+                    </DataTemplate></ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                  <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,4" Text="Выбранное тело подсвечено оранжевым в 3D." TextWrapping="Wrap"/>
+                  <WrapPanel>
+                    <Button x:Name="PairBodyKeep" Content="Оставить выбранное" Margin="0,0,5,5" Padding="7,4" ToolTip="Оставить только это тело"/>
+                    <Button x:Name="PairBodyDelete" Content="Удалить выбранное" Margin="0,0,5,5" Padding="7,4"/>
+                    <Button x:Name="PairBodyLargest" Content="Оставить крупнейшее" Margin="0,0,5,5" Padding="7,4" ToolTip="Оставить наибольшее по объёму тело среди оставшихся"/>
+                    <Button x:Name="PairBodyRestore" Content="Вернуть все" Margin="0,0,5,5" Padding="7,4" ToolTip="Восстановить все тела исходного построения"/>
+                  </WrapPanel>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+          <Expander x:Name="PairPorePanel" Header="Сравнить проход через поры" Margin="0,8,0,6" FontWeight="SemiBold" Visibility="Collapsed">
+            <StackPanel Margin="10,7,10,5">
+              <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="Шар движется внутри формы между двумя срезами. Линия в 3D показывает найденный путь. Под каждой моделью указан диаметр шара, который по нему проходит."/>
+              <CheckBox x:Name="PairPoreFromEditor" Margin="0,6,0,1" Content="Использовать срезы, отмеченные в редакторе" FontWeight="Normal" Visibility="Collapsed"/>
+              <WrapPanel Margin="0,6,0,0" VerticalAlignment="Top">
+                <StackPanel Margin="0,0,14,4">
+                  <TextBlock Style="{StaticResource Label}" Text="Срез входа, мм"/>
+                  <StackPanel Orientation="Horizontal">
+                    <ComboBox x:Name="PairPoreInAxis" Width="54" Height="32" VerticalContentAlignment="Center" AutomationProperties.Name="Ось среза входа" Margin="0,0,4,0"/>
+                    <TextBox x:Name="PairPoreInPosition" Width="76" AutomationProperties.Name="Координата входа, мм"/>
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Margin="0,0,14,4">
+                  <TextBlock Style="{StaticResource Label}" Text="Срез выхода, мм"/>
+                  <StackPanel Orientation="Horizontal">
+                    <ComboBox x:Name="PairPoreOutAxis" Width="54" Height="32" VerticalContentAlignment="Center" AutomationProperties.Name="Ось среза выхода" Margin="0,0,4,0"/>
+                    <TextBox x:Name="PairPoreOutPosition" Width="76" AutomationProperties.Name="Координата выхода, мм"/>
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Margin="0,0,14,4">
+                  <TextBlock Style="{StaticResource Label}" Text="Диаметр шара, мм"/>
+                  <TextBox x:Name="PairPoreDiameter" Width="100" Text="0,5" HorizontalAlignment="Left" AutomationProperties.Name="Диаметр проверяемого шара, мм"/>
+                </StackPanel>
+                <Button x:Name="PairPoreRun" Content="Проверить проход" Height="32" VerticalAlignment="Bottom" Margin="0,0,8,4"/>
+                <Button x:Name="PairPoreCancel" Content="Отменить проверку" Height="32" VerticalAlignment="Bottom" Margin="0,0,0,4" Visibility="Collapsed"/>
+              </WrapPanel>
+              <TextBlock x:Name="PairPoreHint" Margin="0,2,0,3" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              <Grid x:Name="PairPoreVerdicts" Margin="0,6,0,0" Visibility="Collapsed">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,9,0">
+                  <TextBlock x:Name="PairPoreFirst" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="PairPoreFirstBounds" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                  <TextBlock x:Name="PairPoreSecond" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="PairPoreSecondBounds" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Expander>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+  </Grid>
+</Window>

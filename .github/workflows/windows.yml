@@ -1,0 +1,30 @@
+name: Windows build and tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test, build and package
+        shell: powershell
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            .\package.ps1 -ExpectedTag $env:GITHUB_REF_NAME
+          } else {
+            .\package.ps1
+          }
+      - name: Verify extracted Windows and source archives
+        shell: powershell
+        run: |
+          $manifest = @(Get-ChildItem dist\*-SHA256SUMS.txt)
+          if ($manifest.Count -ne 1) { throw 'Expected one release manifest.' }
+          .\tests\verify-release.ps1 -Manifest $manifest[0].FullName
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TPMS-Studio
+          path: |
+            dist/*.zip
+            dist/*-SHA256SUMS.txt
+          if-no-files-found: error

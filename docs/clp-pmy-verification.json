@@ -1,0 +1,74 @@
+{
+  "period_mm": 8,
+  "target_porosity_percent": 70,
+  "samples_per_period": 24,
+  "box_min_mm": [
+    -8,
+    -8,
+    -2
+  ],
+  "box_max_mm": [
+    8,
+    8,
+    6
+  ],
+  "sleeve_source": "examples/tapered-sleeve.stl",
+  "sleeve_sha256": "b970d714a42a6d2c0ab11dcd736ce5e8c8314cdefa45428d3fb651c00e413ebf",
+  "sleeve_volume_mm3": 2719.1216188429794,
+  "families": {
+    "SchwarzCLP": {
+      "box": {
+        "sha256": "6b927f6dc127590558de069235fdd8ca0a5738b9b074a4b5c7a06a0e9f4752e4",
+        "local_refinement_byte_identical": true,
+        "stl_triangles": 152224,
+        "material_mm3": 615.3584553140535,
+        "body_volumes_mm3": [
+          615.3584553140535
+        ],
+        "void_percent": 69.95320042411848,
+        "nominal_wall_mm": 0.7088169889890812
+      },
+      "sleeve": {
+        "sha256": "290122c0864dcbffe7f1d8af4e1ba3fef83d21985be29db357ba5a862c464e44",
+        "local_refinement_byte_identical": true,
+        "stl_triangles": 250956,
+        "material_mm3": 816.9848942496945,
+        "body_volumes_mm3": [
+          816.9848942496945
+        ],
+        "void_percent": 69.95408779849531,
+        "nominal_wall_mm": 0.6975133770365254,
+        "cgal_difference_facets": 0,
+        "outside_mm3": 0
+      }
+    },
+    "PMY": {
+      "box": {
+        "sha256": "86b46a1468cab4bf0dc5876844aca1d5f53b914ae8a73f0a34215b359e9a7be0",
+        "local_refinement_byte_identical": true,
+        "stl_triangles": 219584,
+        "material_mm3": 615.1742007329409,
+        "body_volumes_mm3": [
+          615.1742007329409
+        ],
+        "void_percent": 69.96219722983687,
+        "nominal_wall_mm": 0.47717062988031134
+      },
+      "sleeve": {
+        "sha256": "721a14353c3e1fa7b9b6a1b0a2335e6194fd0540475aa0164f496fe57068444c",
+        "local_refinement_byte_identical": true,
+        "stl_triangles": 350034,
+        "material_mm3": 814.6187584380283,
+        "body_volumes_mm3": [
+          814.618738321493,
+          1.1095504983338309e-05,
+          9.021030378382104e-06
+        ],
+        "void_percent": 70.04110618690682,
+        "nominal_wall_mm": 0.47338236531333444,
+        "cgal_difference_facets": 0,
+        "outside_mm3": 0
+      }
+    }
+  }
+}

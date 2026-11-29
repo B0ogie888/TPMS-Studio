@@ -1,0 +1,42 @@
+{
+  "release": "1.3.0-beta.22",
+  "family": "I2Y",
+  "host": "examples/tapered-sleeve.stl",
+  "period_mm": 8,
+  "samples_per_period": 24,
+  "local_refinement": false,
+  "target_void_percent": 70,
+  "fitted_wall_mm": 1.2693510085717374,
+  "absolute_error_percentage_points": 4.852125528032047e-07,
+  "every_edge_has_two_oppositely_oriented_faces": true,
+  "edge_count": 265653,
+  "geometric_audit": {
+    "host_sha256": "b970d714a42a6d2c0ab11dcd736ce5e8c8314cdefa45428d3fb651c00e413ebf",
+    "original_sha256": "8efafa8e1a20f5d8d496fa471fac1175d8a6d3c0e9e5646c7852e4fc24cbaf93",
+    "exported_sha256": "66a14dcc599e6a7525ef70afc4d9e813362e7cba876d60cca9d67f87f5812eb6",
+    "host_volume_mm3": 2719.1216188429794,
+    "bodies_before": 7,
+    "original_body_volumes_mm3": [
+      815.7364988464132,
+      794.082843744562,
+      0.0005306135452369183,
+      6.381871478943933e-07,
+      5.97581270716414e-07,
+      7.449953500093611e-08,
+      3.3670180092197585e-08
+    ],
+    "original_material_mm3": 1609.8198745484578,
+    "original_void_percent": 40.79632689495306,
+    "kept_ids": [
+      1
+    ],
+    "bodies_after": 1,
+    "exported_material_mm3": 815.7364988464132,
+    "exported_void_percent": 69.99999951478745,
+    "triangles_after": 177102,
+    "retained_share_of_material_percent": 50.67253248287924,
+    "source_selection_matches": true,
+    "outside_triangles": 0,
+    "outside_mm3": 0.0
+  }
+}

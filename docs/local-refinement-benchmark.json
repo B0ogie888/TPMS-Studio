@@ -1,0 +1,336 @@
+{
+  "app_sha256": "e944eff7bd2f4ac59844063a934c36006f0abebe9c33e87ad1b3b51955a71eb1",
+  "os": "Windows-11-10.0.26200-SP0",
+  "logical_cpus": 20,
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF",
+  "repetitions": 3,
+  "cases": {
+    "sleeve": {
+      "source_file": "gyroid-surface-depth.stl",
+      "source_sha256": "9e7ef9033257f9d18858f044d4eca3ee96c8aeb414608b0b022a26aced759dc0",
+      "build_input_sha256": "3fc61c9da44a2878d2bee21b9a72e0d25996a96a139b119198335d754be083bf",
+      "source_triangles": 224740,
+      "source_material_bodies": 3,
+      "source_material_mm3": 1015.0294847154004,
+      "runs": {
+        "high": [
+          {
+            "case": "sleeve",
+            "mode": "high",
+            "input_triangles": 224740,
+            "output_triangles": 345590,
+            "build_seconds": 7.6979729,
+            "load_build_export_seconds": 8.2941136,
+            "peak_working_set_bytes": 419811328,
+            "adaptive_sampling": null,
+            "process_wall_seconds": 8.33849470037967,
+            "sha256": "17eaa52cacb412f483cda96665cb0c99fca026635032a1cdacebb4a5ffe3aca0"
+          },
+          {
+            "case": "sleeve",
+            "mode": "high",
+            "input_triangles": 224740,
+            "output_triangles": 345590,
+            "build_seconds": 7.8388374,
+            "load_build_export_seconds": 8.442970299999999,
+            "peak_working_set_bytes": 419770368,
+            "adaptive_sampling": null,
+            "process_wall_seconds": 8.486092399805784,
+            "sha256": "17eaa52cacb412f483cda96665cb0c99fca026635032a1cdacebb4a5ffe3aca0"
+          },
+          {
+            "case": "sleeve",
+            "mode": "high",
+            "input_triangles": 224740,
+            "output_triangles": 345590,
+            "build_seconds": 7.5105527,
+            "load_build_export_seconds": 8.1141399,
+            "peak_working_set_bytes": 417603584,
+            "adaptive_sampling": null,
+            "process_wall_seconds": 8.156874000094831,
+            "sha256": "17eaa52cacb412f483cda96665cb0c99fca026635032a1cdacebb4a5ffe3aca0"
+          }
+        ],
+        "local": [
+          {
+            "case": "sleeve",
+            "mode": "local",
+            "input_triangles": 224740,
+            "output_triangles": 345590,
+            "build_seconds": 5.2837109,
+            "load_build_export_seconds": 5.8849461,
+            "peak_working_set_bytes": 316420096,
+            "adaptive_sampling": {
+              "base_cells": 24255,
+              "refined_cells": 8034,
+              "fine_cells": 64172,
+              "base_step_mm": 0.6666666666666679,
+              "min_step_mm": 0.0060384273529052734,
+              "coarse_outside": 13470,
+              "coarse_pores": 2742,
+              "coarse_material": 9,
+              "sampled_nodes": 109005
+            },
+            "process_wall_seconds": 5.930461500305682,
+            "sha256": "17eaa52cacb412f483cda96665cb0c99fca026635032a1cdacebb4a5ffe3aca0"
+          },
+          {
+            "case": "sleeve",
+            "mode": "local",
+            "input_triangles": 224740,
+            "output_triangles": 345590,
+            "build_seconds": 5.1772124999999996,
+            "load_build_export_seconds": 5.7861299,
+            "peak_working_set_bytes": 310853632,
+            "adaptive_sampling": {
+              "base_cells": 24255,
+              "refined_cells": 8034,
+              "fine_cells": 64172,
+              "base_step_mm": 0.6666666666666679,
+              "min_step_mm": 0.0060384273529052734,
+              "coarse_outside": 13470,
+              "coarse_pores": 2742,
+              "coarse_material": 9,
+              "sampled_nodes": 109005
+            },
+            "process_wall_seconds": 5.83375300001353,
+            "sha256": "17eaa52cacb412f483cda96665cb0c99fca026635032a1cdacebb4a5ffe3aca0"
+          },
+          {
+            "case": "sleeve",
+            "mode": "local",
+            "input_triangles": 224740,
+            "output_triangles": 345590,
+            "build_seconds": 5.2215891,
+            "load_build_export_seconds": 5.8276487999999995,
+            "peak_working_set_bytes": 441282560,
+            "adaptive_sampling": {
+              "base_cells": 24255,
+              "refined_cells": 8034,
+              "fine_cells": 64172,
+              "base_step_mm": 0.6666666666666679,
+              "min_step_mm": 0.0060384273529052734,
+              "coarse_outside": 13470,
+              "coarse_pores": 2742,
+              "coarse_material": 9,
+              "sampled_nodes": 109005
+            },
+            "process_wall_seconds": 5.878898699767888,
+            "sha256": "17eaa52cacb412f483cda96665cb0c99fca026635032a1cdacebb4a5ffe3aca0"
+          }
+        ]
+      },
+      "structure": "I-WP to Fischer-Koch S (70%, connected, bridged)",
+      "period_mm": 8,
+      "high_samples_per_period": 24,
+      "median": {
+        "high": {
+          "build_seconds": 7.6979729,
+          "load_build_export_seconds": 8.2941136,
+          "process_wall_seconds": 8.33849470037967,
+          "peak_working_set_bytes": 419770368
+        },
+        "local": {
+          "build_seconds": 5.2215891,
+          "load_build_export_seconds": 5.8276487999999995,
+          "process_wall_seconds": 5.878898699767888,
+          "peak_working_set_bytes": 316420096
+        }
+      },
+      "exports": {
+        "high": {
+          "sha256": "17eaa52cacb412f483cda96665cb0c99fca026635032a1cdacebb4a5ffe3aca0",
+          "triangles": 345590,
+          "material_mm3": 303.89388880400423,
+          "material_bodies": 1,
+          "largest_body_mm3": 303.89388880400423,
+          "porosity_percent": 70.06058509825341,
+          "outside_mm3": 0.0,
+          "outside_triangles": 0,
+          "band_z_mm": [
+            3.0,
+            9.0
+          ],
+          "band_material_bodies": 1,
+          "band_material_mm3": 152.75117713703716
+        },
+        "local": {
+          "sha256": "17eaa52cacb412f483cda96665cb0c99fca026635032a1cdacebb4a5ffe3aca0",
+          "triangles": 345590,
+          "material_mm3": 303.89388880400423,
+          "material_bodies": 1,
+          "largest_body_mm3": 303.89388880400423,
+          "porosity_percent": 70.06058509825341,
+          "outside_mm3": 0.0,
+          "outside_triangles": 0,
+          "band_z_mm": [
+            3.0,
+            9.0
+          ],
+          "band_material_bodies": 1,
+          "band_material_mm3": 152.75117713703716
+        }
+      },
+      "exports_identical": true
+    },
+    "large": {
+      "source_file": "Gyroid-in-Gyroid.stl",
+      "source_sha256": "642b6a50ac4979e6363b2cee89b1e5c2e9b0327a43323bd036b42ef789cec132",
+      "build_input_sha256": "642b6a50ac4979e6363b2cee89b1e5c2e9b0327a43323bd036b42ef789cec132",
+      "source_triangles": 437108,
+      "source_material_bodies": 4,
+      "source_material_mm3": 304.5280906540136,
+      "runs": {
+        "high": [
+          {
+            "case": "large",
+            "mode": "high",
+            "input_triangles": 437108,
+            "output_triangles": 174632,
+            "build_seconds": 4.0737284,
+            "load_build_export_seconds": 5.2430544999999995,
+            "peak_working_set_bytes": 224628736,
+            "adaptive_sampling": null,
+            "process_wall_seconds": 5.2807514001615345,
+            "sha256": "ed8914d14dfc853dfcef3dedfbbc104f13c21e22139ce8d2705fc460dc23c041"
+          },
+          {
+            "case": "large",
+            "mode": "high",
+            "input_triangles": 437108,
+            "output_triangles": 174632,
+            "build_seconds": 3.9649045,
+            "load_build_export_seconds": 5.1880552,
+            "peak_working_set_bytes": 220286976,
+            "adaptive_sampling": null,
+            "process_wall_seconds": 5.2255331999622285,
+            "sha256": "ed8914d14dfc853dfcef3dedfbbc104f13c21e22139ce8d2705fc460dc23c041"
+          },
+          {
+            "case": "large",
+            "mode": "high",
+            "input_triangles": 437108,
+            "output_triangles": 174632,
+            "build_seconds": 3.9648268,
+            "load_build_export_seconds": 5.1490474,
+            "peak_working_set_bytes": 224604160,
+            "adaptive_sampling": null,
+            "process_wall_seconds": 5.187369700055569,
+            "sha256": "ed8914d14dfc853dfcef3dedfbbc104f13c21e22139ce8d2705fc460dc23c041"
+          }
+        ],
+        "local": [
+          {
+            "case": "large",
+            "mode": "local",
+            "input_triangles": 437108,
+            "output_triangles": 174632,
+            "build_seconds": 1.9503399,
+            "load_build_export_seconds": 3.1669038,
+            "peak_working_set_bytes": 228233216,
+            "adaptive_sampling": {
+              "base_cells": 23562,
+              "refined_cells": 6102,
+              "fine_cells": 48216,
+              "base_step_mm": 0.6666666666666679,
+              "min_step_mm": 0.009195976787143678,
+              "coarse_outside": 15934,
+              "coarse_pores": 1526,
+              "coarse_material": 0,
+              "sampled_nodes": 86123
+            },
+            "process_wall_seconds": 3.207159500103444,
+            "sha256": "ed8914d14dfc853dfcef3dedfbbc104f13c21e22139ce8d2705fc460dc23c041"
+          },
+          {
+            "case": "large",
+            "mode": "local",
+            "input_triangles": 437108,
+            "output_triangles": 174632,
+            "build_seconds": 1.9525963,
+            "load_build_export_seconds": 3.1409187999999997,
+            "peak_working_set_bytes": 228081664,
+            "adaptive_sampling": {
+              "base_cells": 23562,
+              "refined_cells": 6102,
+              "fine_cells": 48216,
+              "base_step_mm": 0.6666666666666679,
+              "min_step_mm": 0.009195976787143678,
+              "coarse_outside": 15934,
+              "coarse_pores": 1526,
+              "coarse_material": 0,
+              "sampled_nodes": 86123
+            },
+            "process_wall_seconds": 3.1778355999849737,
+            "sha256": "ed8914d14dfc853dfcef3dedfbbc104f13c21e22139ce8d2705fc460dc23c041"
+          },
+          {
+            "case": "large",
+            "mode": "local",
+            "input_triangles": 437108,
+            "output_triangles": 174632,
+            "build_seconds": 1.9498236999999998,
+            "load_build_export_seconds": 3.1365836,
+            "peak_working_set_bytes": 228466688,
+            "adaptive_sampling": {
+              "base_cells": 23562,
+              "refined_cells": 6102,
+              "fine_cells": 48216,
+              "base_step_mm": 0.6666666666666679,
+              "min_step_mm": 0.009195976787143678,
+              "coarse_outside": 15934,
+              "coarse_pores": 1526,
+              "coarse_material": 0,
+              "sampled_nodes": 86123
+            },
+            "process_wall_seconds": 3.174765099771321,
+            "sha256": "ed8914d14dfc853dfcef3dedfbbc104f13c21e22139ce8d2705fc460dc23c041"
+          }
+        ]
+      },
+      "structure": "Diamond",
+      "period_mm": 8,
+      "high_samples_per_period": 24,
+      "median": {
+        "high": {
+          "build_seconds": 3.9649045,
+          "load_build_export_seconds": 5.1880552,
+          "process_wall_seconds": 5.2255331999622285,
+          "peak_working_set_bytes": 224604160
+        },
+        "local": {
+          "build_seconds": 1.9503399,
+          "load_build_export_seconds": 3.1409187999999997,
+          "process_wall_seconds": 3.1778355999849737,
+          "peak_working_set_bytes": 228233216
+        }
+      },
+      "exports": {
+        "high": {
+          "sha256": "ed8914d14dfc853dfcef3dedfbbc104f13c21e22139ce8d2705fc460dc23c041",
+          "triangles": 174632,
+          "material_mm3": 38.35379943135328,
+          "material_bodies": 556,
+          "largest_body_mm3": 5.362480204126354,
+          "porosity_percent": 87.40549702689708,
+          "outside_mm3": 0.0,
+          "outside_triangles": 0
+        },
+        "local": {
+          "sha256": "ed8914d14dfc853dfcef3dedfbbc104f13c21e22139ce8d2705fc460dc23c041",
+          "triangles": 174632,
+          "material_mm3": 38.35379943135328,
+          "material_bodies": 556,
+          "largest_body_mm3": 5.362480204126354,
+          "porosity_percent": 87.40549702689708,
+          "outside_mm3": 0.0,
+          "outside_triangles": 0
+        }
+      },
+      "nominal_wall_mm": 1,
+      "exports_identical": true
+    }
+  },
+  "timing_scope": "Build includes calibration, geometry and validation. Import and binary STL export are timed separately as part of load_build_export_seconds.",
+  "memory_scope": "OS peak working set of a fresh process through STL export; includes input. Independent CGAL audits run in the parent process after all timed builds of that model."
+}
