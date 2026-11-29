@@ -134,18 +134,17 @@ namespace TpmsStudio
         {
             if (editorLargest == null) return;
             string title = Find<TextBlock>("SurfaceTitle").Text + " — крупнейшее тело";
-            var dialog = StlSaveDialog("Экспорт крупнейшего тела",title);
-            if (dialog.ShowDialog(Window) != true) return;
-            try { ExportEditorLargestTo(dialog.FileName); }
+            string path = ChooseStlPath("Экспорт крупнейшего тела", title);
+            if (path == null) return;
+            try { ExportEditorLargestTo(path); }
             catch (Exception e) { Report(e); }
         }
 
         internal bool ExportEditorLargestTo(string path)
         {
             if (editorLargest == null || stale || !Find<Grid>("EditorLargestPage").IsVisible) return false;
-            Geometry.WriteStl(editorLargest.Mesh,path);
-            Find<TextBlock>("EditorLargestStatus").Text = "STL сохранён · " + path;
-            return true;
+            return WriteSelectedStl(editorLargest.Mesh, path, editorBodySpec, editorBodyHost,
+                delegate(string text) { Find<TextBlock>("EditorLargestStatus").Text = text; });
         }
     }
 }

@@ -146,9 +146,15 @@ namespace TpmsStudio
         // Models are always expressed in millimetres. Binary STL coordinates use single precision.
         public static void WriteStl(MeshData mesh, string path)
         {
+            WriteStl(mesh, path, CancellationToken.None);
+        }
+
+        internal static void WriteStl(MeshData mesh, string path, CancellationToken token)
+        {
             if (mesh == null || mesh.Vertices == null || mesh.Indices == null || mesh.Indices.Length == 0 ||
                 mesh.Indices.Length % 3 != 0) throw new ArgumentException("Нет готовой треугольной сетки для экспорта.");
-            PrepareSolidOutput(mesh, CancellationToken.None);
+            token.ThrowIfCancellationRequested();
+            PrepareSolidOutput(mesh, token);
             string fullPath = Path.GetFullPath(path);
             string temporary = Path.Combine(Path.GetDirectoryName(fullPath), ".tpms-" + Guid.NewGuid().ToString("N") + ".tmp");
             try
@@ -163,6 +169,7 @@ namespace TpmsStudio
                     writer.Write((uint)(mesh.Indices.Length / 3));
                     for (int i = 0; i < mesh.Indices.Length; i += 3)
                     {
+                        if ((i & 8191) == 0) token.ThrowIfCancellationRequested();
                         V3 a = mesh.Vertices[mesh.Indices[i]], b = mesh.Vertices[mesh.Indices[i + 1]], c = mesh.Vertices[mesh.Indices[i + 2]];
                         V3 n = V3.Cross(V3.Minus(b, a), V3.Minus(c, a));
                         double length = Math.Sqrt(V3.Dot(n, n));
@@ -174,6 +181,7 @@ namespace TpmsStudio
                         writer.Write((ushort)0);
                     }
                 }
+                token.ThrowIfCancellationRequested();
                 if (File.Exists(fullPath)) File.Replace(temporary, fullPath, null);
                 else File.Move(temporary, fullPath);
             }

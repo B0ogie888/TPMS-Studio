@@ -782,18 +782,16 @@ namespace TpmsStudio
         void Export()
         {
             if (!CanExport) return;
-            var dialog = StlSaveDialog("Экспорт модели", Find<TextBlock>("SurfaceTitle").Text);
-            if (dialog.ShowDialog(Window) != true) return;
-            try { ExportTo(dialog.FileName); }
+            string path = ChooseStlPath("Экспорт модели", Find<TextBlock>("SurfaceTitle").Text);
+            if (path == null) return;
+            try { ExportTo(path); }
             catch (Exception e) { Report(e); }
         }
         bool CanExport { get { return !stale && job == null && mesh != null && !preview.IsPicking && !Find<Grid>("EditorLargestPage").IsVisible; } }
         internal bool ExportTo(string path)
         {
             if (!CanExport) return false;
-            Geometry.WriteStl(mesh,path);
-            SetStatus("STL сохранён  ·  " + path);
-            return true;
+            return WriteSelectedStl(mesh, path, ReadRegion(false), stlMode ? plate : null, SetStatus);
         }
         bool MayDiscard()
         {

@@ -330,6 +330,8 @@ internal static partial class MorphDiagnosticsWpf
                 await CheckOnboarding(args);
 #elif CHECK_GYROID_ROUND_TRIP
                 await CheckGyroidRoundTrip(args);
+#elif CHECK_CURA_SLEEVES
+                await CheckCuraSleeves(args);
 #elif CHECK_ADVISOR
                 await CheckAdvisor(args);
 #elif CHECK_FAMILY_COMPARISON

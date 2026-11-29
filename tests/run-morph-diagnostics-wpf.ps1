@@ -1,7 +1,9 @@
 param([string]$Exe, [string]$ArtifactsDirectory, [switch]$Clearance, [switch]$LargestFirst, [switch]$BridgeBand,
-    [switch]$PoreRoute, [double]$PorePassMm = 0.848, [double]$PoreFailMm = 0.8483, [switch]$LocalRefinement, [switch]$Onboarding, [switch]$Advisor, [switch]$FamilyComparison, [switch]$SingleBody, [switch]$GyroidRoundTrip)
+    [switch]$PoreRoute, [double]$PorePassMm = 0.848, [double]$PoreFailMm = 0.8483, [switch]$LocalRefinement, [switch]$Onboarding, [switch]$Advisor, [switch]$FamilyComparison, [switch]$SingleBody, [switch]$GyroidRoundTrip, [switch]$CuraSleeves)
 $ErrorActionPreference = 'Stop'
-if (([int][bool]$Clearance + [int][bool]$BridgeBand + [int][bool]$PoreRoute + [int][bool]$LocalRefinement + [int][bool]$Onboarding + [int][bool]$Advisor + [int][bool]$FamilyComparison + [int][bool]$SingleBody + [int][bool]$GyroidRoundTrip) -gt 1) { throw 'Select one WPF diagnostic per run.' }
+$modes = @($Clearance,$BridgeBand,$PoreRoute,$LocalRefinement,$Onboarding,$Advisor,$FamilyComparison,$SingleBody,$GyroidRoundTrip,$CuraSleeves)
+if (@($modes | Where-Object { $_.IsPresent }).Count -gt 1) { throw 'Select one WPF diagnostic per run.' }
+if ($CuraSleeves -and !$ArtifactsDirectory) { throw 'Specify -ArtifactsDirectory for the two Cura STL fixtures.' }
 $root = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $root 'examples\iwp-fischer-koch-s-sleeve.tpms.json'
 $reference = Join-Path $PSScriptRoot 'morph-diagnostics-sleeve.csv'
@@ -29,6 +31,10 @@ try {
     if ($GyroidRoundTrip) {
         $project = Join-Path $root 'examples\gyroid-28.tpms.json'
         $testSources += '/define:CHECK_GYROID_ROUND_TRIP', '/reference:System.Runtime.Serialization.dll', (Join-Path $PSScriptRoot 'GyroidRoundTripWpf.cs')
+    }
+    if ($CuraSleeves) {
+        $project = Join-Path $root 'examples\i2-y-single-body-sleeve.tpms.json'
+        $testSources += '/define:CHECK_CURA_SLEEVES', '/reference:System.Runtime.Serialization.dll', (Join-Path $PSScriptRoot 'CuraSleevesWpf.cs')
     }
     & $compiler /nologo /optimize+ /langversion:5 /codepage:65001 "/out:$qa" "/reference:$app" $refs $testSources
     if ($LASTEXITCODE -ne 0) { throw 'Could not compile the WPF regression.' }
